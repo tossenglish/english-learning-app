@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, ClipboardList, RotateCcw, Sparkles } from 'lu
 import { Link } from 'wouter';
 import { apiFetch } from '@/lib/api-fetch';
 
-type PublicQuestion = { id: string; text: string; choices: string[] };
+type PublicQuestion = { id: string; passage?: string; text: string; choices: string[] };
 type QuizResult = {
   id: string;
   picked: number;
@@ -142,6 +142,11 @@ export default function QuizPractice() {
         const result = graded?.results.find((item) => item.id === question.id);
         return (
           <section key={question.id} className="rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-5">
+            {question.passage && question.passage.trim() !== '' && (
+              <div className="mb-5 max-h-64 overflow-y-auto rounded-2xl border border-stone-200 bg-[#FAF7F0] p-4 text-sm leading-7 text-stone-800 whitespace-pre-line">
+                {question.passage}
+              </div>
+            )}
             <h2 className="mb-4 font-bold">{index + 1}. {question.text}</h2>
             <div className="space-y-2">
               {question.choices.map((choice, choiceIndex) => {
