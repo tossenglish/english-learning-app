@@ -44,6 +44,7 @@ function getQuestions() {
       choices: JSON.parse(String(row[2])),
       answer: Number(row[3]),
       explanation: String(row[4] || ""),
+      passage: String(row[5] || ""),
     }));
     const settingsRows = settings.getDataRange().getValues();
     return {
@@ -71,6 +72,7 @@ function saveQuestions(data) {
     if (!question || typeof question !== "object") return { ok: false, error: "invalid question" };
     const id = String(question.id || "").trim().slice(0, 40);
     const text = String(question.text || "").trim().slice(0, 500);
+    const passage = String(question.passage || "").trim().slice(0, 10000);
     const choices = question.choices;
     const answer = Number(question.answer);
     const explanation = String(question.explanation || "").trim().slice(0, 500);
@@ -89,6 +91,7 @@ function saveQuestions(data) {
       JSON.stringify(choices.map((choice) => String(choice).trim().slice(0, 200))),
       answer,
       explanation,
+      passage,
     ]);
   }
 
@@ -99,8 +102,8 @@ function saveQuestions(data) {
     const sheet = ensureQuestionSheet(spreadsheet);
     const settings = ensureSettingsSheet(spreadsheet);
     sheet.clearContents();
-    sheet.getRange(1, 1, 1, 5).setValues([["문제ID", "문제", "보기(JSON)", "정답(0부터)", "해설"]]);
-    sheet.getRange(2, 1, rows.length, 5).setValues(rows);
+    sheet.getRange(1, 1, 1, 6).setValues([["문제ID", "문제", "보기(JSON)", "정답(0부터)", "해설", "지문"]]);
+    sheet.getRange(2, 1, rows.length, 6).setValues(rows);
     sheet.setFrozenRows(1);
     setSetting(settings, "count", String(count));
     setSetting(settings, "version", String(Date.now()));
@@ -139,10 +142,10 @@ function ensureQuestionSheet(spreadsheet) {
   let sheet = spreadsheet.getSheetByName(QUESTION_SHEET_NAME);
   if (!sheet) sheet = spreadsheet.insertSheet(QUESTION_SHEET_NAME);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["문제ID", "문제", "보기(JSON)", "정답(0부터)", "해설"]);
-    sheet.getRange(2, 1, 2, 5).setValues([
-      ["q1", "3 + 4 는 얼마일까요?", JSON.stringify(["5", "6", "7", "8"]), 2, "3에 4를 더하면 7입니다."],
-      ["q2", "우리나라의 수도는 어디일까요?", JSON.stringify(["부산", "서울", "대전", "광주"]), 1, "대한민국의 수도는 서울입니다."],
+    sheet.appendRow(["문제ID", "문제", "보기(JSON)", "정답(0부터)", "해설", "지문"]);
+    sheet.getRange(2, 1, 2, 6).setValues([
+      ["q1", "3 + 4 는 얼마일까요?", JSON.stringify(["5", "6", "7", "8"]), 2, "3에 4를 더하면 7입니다.", ""],
+      ["q2", "우리나라의 수도는 어디일까요?", JSON.stringify(["부산", "서울", "대전", "광주"]), 1, "대한민국의 수도는 서울입니다.", ""],
     ]);
     sheet.setFrozenRows(1);
   }

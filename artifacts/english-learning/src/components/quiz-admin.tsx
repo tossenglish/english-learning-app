@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api-fetch';
 
 type EditableQuestion = {
   id: string;
+  passage: string;
   text: string;
   choices: string[];
   answer: number;
@@ -20,6 +21,7 @@ const maxImportSize = 1024 * 1024;
 function createQuestion(): EditableQuestion {
   return {
     id: `q${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    passage: '',
     text: '',
     choices: ['', '', '', ''],
     answer: 0,
@@ -141,6 +143,7 @@ export default function QuizAdmin() {
     try {
       const imported = items.map((item: unknown, index: number): EditableQuestion => {
         if (!isRecord(item)) throw new Error(`파일의 ${index + 1}번째 문제 형식이 올바르지 않아요.`);
+        const passage = typeof item.passage === 'string' ? item.passage.trim().slice(0, 10000) : '';
         const text = typeof item.text === 'string' ? item.text.trim().slice(0, 500) : '';
         const choices = Array.isArray(item.choices)
           ? item.choices.map((choice) =>
@@ -163,6 +166,7 @@ export default function QuizAdmin() {
         }
         return {
           ...createQuestion(),
+          passage,
           text,
           choices,
           answer,
@@ -293,6 +297,20 @@ export default function QuizAdmin() {
             >
               <Trash2 size={14} /> 삭제
             </button>
+          </div>
+          <div className="mb-3">
+            <label htmlFor={`question-passage-${question.id}`} className="mb-1 block text-xs font-medium text-stone-500">
+              읽기 지문 (독해 문제일 경우에만 입력)
+            </label>
+            <textarea
+              id={`question-passage-${question.id}`}
+              value={question.passage ?? ''}
+              onChange={(event) => updateQuestion(index, { passage: event.target.value })}
+              maxLength={10000}
+              placeholder="독해 지문이 필요한 경우 여기에 입력하세요. (비워두면 지문 박스가 표시되지 않습니다)"
+              rows={4}
+              className="w-full rounded-xl border border-stone-200 bg-[#FAF7F0] p-3 text-sm leading-relaxed text-stone-700"
+            />
           </div>
           <textarea
             value={question.text}

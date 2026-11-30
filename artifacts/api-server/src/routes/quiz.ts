@@ -43,7 +43,7 @@ router.get("/quiz", async (req: Request, res: Response): Promise<void> => {
     }
     res.json({
       version: bank.version,
-      questions: questions.map(({ id, text, choices }) => ({ id, text, choices })),
+      questions: questions.map(({ id, passage, text, choices }) => ({ id, passage, text, choices })),
     });
   } catch (error) {
     req.log.error({ err: error }, "Failed to load quiz questions");
@@ -87,6 +87,7 @@ router.put("/admin/questions", async (req: Request, res: Response): Promise<void
       return;
     }
     const id = typeof rawQuestion.id === "string" ? rawQuestion.id.trim().slice(0, 40) : "";
+    const passage = typeof rawQuestion.passage === "string" ? rawQuestion.passage.trim().slice(0, 10000) : "";
     const text = typeof rawQuestion.text === "string" ? rawQuestion.text.trim().slice(0, 500) : "";
     const choices = Array.isArray(rawQuestion.choices)
       ? rawQuestion.choices.map((choice) =>
@@ -115,7 +116,7 @@ router.put("/admin/questions", async (req: Request, res: Response): Promise<void
       return;
     }
     seenIds.add(id);
-    questions.push({ id, text, choices, answer, explanation });
+    questions.push({ id, passage, text, choices, answer, explanation });
   }
 
   const count = body.count === undefined ? 0 : Number(body.count);

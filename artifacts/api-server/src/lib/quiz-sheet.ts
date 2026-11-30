@@ -12,12 +12,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseQuestion(value: unknown): QuizQuestion | null {
   if (!isRecord(value)) return null;
-  const { id, text, choices, answer, explanation } = value;
+  const { id, passage, text, choices, answer, explanation } = value;
   if (
     typeof id !== "string"
     || !id
     || typeof text !== "string"
     || !text
+    || (passage !== undefined && typeof passage !== "string")
     || !Array.isArray(choices)
     || choices.length < 2
     || choices.length > 5
@@ -32,6 +33,7 @@ function parseQuestion(value: unknown): QuizQuestion | null {
   }
   return {
     id,
+    passage: typeof passage === "string" ? passage : "",
     text,
     choices,
     answer,
