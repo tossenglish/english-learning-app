@@ -279,7 +279,7 @@ function Logo({ inverse = false }: { inverse?: boolean }) {
 
 function SiteFooter() {
   return (
-    <footer className="w-full py-3 text-center text-xs font-medium tracking-wide text-[hsl(var(--muted-foreground))]">
+    <footer data-testid="text-site-footer" className="w-full py-3 text-center text-[36px] font-medium leading-tight tracking-wide text-[hsl(var(--muted-foreground))]">
       토스일곡아이들
     </footer>
   );
@@ -513,7 +513,7 @@ function Shell({ children, level, onLevelChange }: { children: ReactNode; level:
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[hsl(var(--border)/.75)] bg-[hsl(var(--background)/.88)] px-5 backdrop-blur-md sm:px-8 lg:px-12">
           <div className="md:hidden"><Logo /></div>
-          <div className="hidden items-center gap-2 text-sm text-[hsl(var(--muted-foreground))] md:flex">
+          <div className="hidden items-center gap-2 text-[42px] leading-none text-[hsl(var(--muted-foreground))] md:flex">
             <span className="h-2 w-2 rounded-full bg-[hsl(var(--accent))]" />
             일곡동 영어맛집
           </div>
