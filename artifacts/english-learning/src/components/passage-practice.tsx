@@ -1344,6 +1344,61 @@ export default function PassagePractice({
       </section>}
 
       <section className={`rise-in stagger-1 grid gap-6 ${isWordMaterial ? 'lg:grid-cols-1' : 'lg:grid-cols-[minmax(230px,.48fr)_minmax(0,1.52fr)]'}`}>
+        {!isWordMaterial && <section
+          className="lg:col-span-2 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.9)] p-5 shadow-[var(--shadow-sm)] sm:p-6"
+          data-testid="section-full-passage-player"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]">
+                  <BookOpen size={19} />
+                </span>
+                <div>
+                  <h2 className="text-base font-bold">지문 전체 듣기</h2>
+                  <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
+                    {passageListening
+                      ? `문장 ${Math.min((passageListeningIndex ?? 0) + 1, passageSentences.length)} / ${passageSentences.length} 듣는 중`
+                      : `${passageSentences.length}개 문장을 이어서 들어보세요.`}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 max-h-56 space-y-2 overflow-y-auto rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4">
+                {hidePassageText && !passageListening ? (
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                    받아쓰기와 영작을 먼저 해본 뒤, 전체 듣기로 문장을 확인해 보세요.
+                  </p>
+                ) : passageSentences.map((sentence, index) => (
+                  <p
+                    key={sentence.id}
+                    className={`rounded-lg px-2.5 py-1.5 text-sm leading-relaxed transition-colors ${
+                      passageListeningIndex === index
+                        ? 'bg-[hsl(var(--secondary))] font-bold text-[hsl(var(--secondary-foreground))]'
+                        : 'text-[hsl(var(--foreground))]'
+                    }`}
+                    data-testid={`text-full-passage-sentence-${sentence.id}`}
+                  >
+                    <span className="mr-2 font-mono text-[10px] text-[hsl(var(--muted-foreground))]">{index + 1}</span>
+                    {sentence.english}
+                  </p>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={listenToFullPassage}
+              disabled={passageSentences.length === 0}
+              aria-pressed={passageListening}
+              data-testid="button-listen-full-passage"
+              className="button-pop inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[hsl(var(--accent))] px-5 py-3 text-sm font-bold text-[hsl(var(--accent-foreground))] transition-colors hover:brightness-95 disabled:opacity-50 sm:min-w-44"
+            >
+              {passageListening
+                ? <><Square size={15} fill="currentColor" /> 지문 듣기 중지</>
+                : <><Headphones size={17} /> 지문 전체 듣기</>}
+            </button>
+          </div>
+        </section>}
+
         {!isWordMaterial && <aside className="min-w-0 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-5">
           <div className="flex items-center justify-between">
             <div>
@@ -1362,20 +1417,7 @@ export default function PassagePractice({
                 : '내가 고른 지문을 문장별로 반복해서 연습해요.'}
           </p>
 
-          <button
-            type="button"
-            onClick={listenToFullPassage}
-            disabled={passageSentences.length === 0}
-            aria-pressed={passageListening}
-            data-testid="button-listen-full-passage"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[hsl(var(--accent))] px-4 py-3 text-sm font-bold text-[hsl(var(--accent-foreground))] transition-colors hover:brightness-95 disabled:opacity-50"
-          >
-            {passageListening
-              ? <><Square size={15} fill="currentColor" /> 지문 듣기 중지</>
-              : <><Headphones size={17} /> 지문 전체 듣기</>}
-          </button>
-
-          <div className="mt-7 space-y-2">
+          <div className="mt-5 space-y-2">
             {passageSentences.map((sentence, index) => {
               const progress = completed[sentence.id] ?? blankCompletion();
               const count = Object.values(progress).filter(Boolean).length;
