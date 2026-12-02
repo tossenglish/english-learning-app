@@ -6,11 +6,11 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardPaste,
   EyeOff,
   Headphones,
   Lightbulb,
-  MessageCircle,
   Mic,
   PenLine,
   RotateCcw,
@@ -550,6 +550,7 @@ export default function PassagePractice({
     () => activeMaterial ? {} : (hasSavedCustomPassage ? initialState.attempts : {}),
   );
   const [showPassageEditor, setShowPassageEditor] = useState(false);
+  const [todayPassageCollapsed, setTodayPassageCollapsed] = useState(false);
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | 'hint' | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -1405,72 +1406,87 @@ export default function PassagePractice({
           </div>
         </section>}
 
-        {!isWordMaterial && <aside className="min-w-0 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-5">
-          <div className="flex items-center justify-between">
-            <div>
+        {!isWordMaterial && <aside className="min-w-0 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-5" data-testid="section-todays-passage">
+          <button
+            type="button"
+            onClick={() => setTodayPassageCollapsed((collapsed) => !collapsed)}
+            aria-expanded={!todayPassageCollapsed}
+            aria-controls="today-passage-content"
+            data-testid="button-toggle-todays-passage"
+            className="flex w-full items-center justify-between gap-3 text-left"
+          >
+            <span className="min-w-0">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--muted-foreground))]">
                 Today's passage
               </p>
-              <h2 className="mt-2 text-lg font-bold">{usingActiveMaterial && displayedActiveMaterialTitle ? displayedActiveMaterialTitle : isDefaultPassage ? '작은 발견' : '내 지문'}</h2>
-            </div>
-            <MessageCircle size={19} className="text-[hsl(var(--accent))]" />
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
-            {usingActiveMaterial && activeMaterial
-              ? `업로드한 자료에서 ${passageSentences.length}개의 연습 ${isWordMaterial ? '단어' : '문장'}을 불러왔어요.`
-              : isDefaultPassage
-                ? '작은 카페를 발견한 오후의 이야기예요.'
-                : '내가 고른 지문을 문장별로 반복해서 연습해요.'}
-          </p>
+              <h2 className="mt-1 text-lg font-bold">{usingActiveMaterial && displayedActiveMaterialTitle ? displayedActiveMaterialTitle : isDefaultPassage ? '작은 발견' : '내 지문'}</h2>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full bg-[hsl(var(--muted))] px-2.5 py-1 text-[10px] font-bold text-[hsl(var(--muted-foreground))]">
+                {passageSentences.length}문장
+              </span>
+              <ChevronDown size={18} className={`text-[hsl(var(--muted-foreground))] transition-transform ${todayPassageCollapsed ? '' : 'rotate-180'}`} />
+            </span>
+          </button>
 
-          <div className="mt-5 space-y-2">
-            {passageSentences.map((sentence, index) => {
-              const progress = completed[sentence.id] ?? blankCompletion();
-              const count = Object.values(progress).filter(Boolean).length;
-              const active = passageListeningIndex !== null
-                ? index === passageListeningIndex
-                : index === safeCurrentIndex;
-              return (
-                <button
-                  key={sentence.id}
-                  type="button"
-                  onClick={() => selectSentence(index)}
-                  aria-current={passageListeningIndex === index ? 'true' : undefined}
-                  data-testid={`button-passage-sentence-${sentence.id}`}
-                  className={`w-full rounded-2xl border p-3 text-left transition-all ${
-                    active
-                      ? 'border-[hsl(var(--accent)/.55)] bg-[hsl(var(--secondary)/.7)]'
-                      : 'border-transparent hover:border-[hsl(var(--border))] hover:bg-[hsl(var(--muted)/.5)]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  count === (isWordMaterial ? 1 : modes.length)
-                        ? 'bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]'
-                        : active
-                          ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]'
-                          : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]'
-                    }`}>
-                      {count === modes.length ? <Check size={14} /> : index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-xs font-semibold ${active ? 'text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))]'}`}>
-                        {hidePassageText && !passageListening
-                          ? `${isWordMaterial ? '단어' : '문장'} ${index + 1} · 원문 숨김`
-                          : sentence.english}
+          <div id="today-passage-content" className="mt-3" hidden={todayPassageCollapsed}>
+            <p className="text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+              {usingActiveMaterial && activeMaterial
+                ? `업로드한 자료에서 ${passageSentences.length}개의 연습 ${isWordMaterial ? '단어' : '문장'}을 불러왔어요.`
+                : isDefaultPassage
+                  ? '작은 카페를 발견한 오후의 이야기예요.'
+                  : '내가 고른 지문을 문장별로 반복해서 연습해요.'}
+            </p>
+
+            <div className="mt-4 space-y-2">
+              {passageSentences.map((sentence, index) => {
+                const progress = completed[sentence.id] ?? blankCompletion();
+                const count = Object.values(progress).filter(Boolean).length;
+                const active = passageListeningIndex !== null
+                  ? index === passageListeningIndex
+                  : index === safeCurrentIndex;
+                return (
+                  <button
+                    key={sentence.id}
+                    type="button"
+                    onClick={() => selectSentence(index)}
+                    aria-current={passageListeningIndex === index ? 'true' : undefined}
+                    data-testid={`button-passage-sentence-${sentence.id}`}
+                    className={`w-full rounded-2xl border p-3 text-left transition-all ${
+                      active
+                        ? 'border-[hsl(var(--accent)/.55)] bg-[hsl(var(--secondary)/.7)]'
+                        : 'border-transparent hover:border-[hsl(var(--border))] hover:bg-[hsl(var(--muted)/.5)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        count === modes.length
+                          ? 'bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]'
+                          : active
+                            ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]'
+                            : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]'
+                      }`}>
+                        {count === modes.length ? <Check size={14} /> : index + 1}
                       </span>
-                      <span className="mt-1.5 block line-clamp-2 text-[11px] leading-relaxed text-[hsl(var(--foreground)/.72)]">
-                        {isWordMaterial && mode === 'dictation' ? '뜻 퀴즈 · 정답 숨김' : sentence.korean}
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate text-xs font-semibold ${active ? 'text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))]'}`}>
+                          {hidePassageText && !passageListening
+                            ? `문장 ${index + 1} · 원문 숨김`
+                            : sentence.english}
+                        </span>
+                        <span className="mt-1.5 block line-clamp-2 text-[11px] leading-relaxed text-[hsl(var(--foreground)/.72)]">
+                          {sentence.korean}
+                        </span>
+                        <span className="mt-1 block text-[10px] text-[hsl(var(--muted-foreground))]">
+                          {count}/{modes.length} 완료
+                        </span>
                       </span>
-                      <span className="mt-1 block text-[10px] text-[hsl(var(--muted-foreground))]">
-                        {count}/{isWordMaterial ? 1 : modes.length} 완료
-                      </span>
-                    </span>
-                    {active && <ArrowRight size={14} className="shrink-0 text-[hsl(var(--accent))]" />}
-                  </div>
-                </button>
-              );
-            })}
+                      {active && <ArrowRight size={14} className="shrink-0 text-[hsl(var(--accent))]" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </aside>}
 
