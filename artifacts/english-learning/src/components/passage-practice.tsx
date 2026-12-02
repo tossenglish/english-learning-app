@@ -575,6 +575,10 @@ export default function PassagePractice({
   const availableModes = isWordMaterial ? wordModes : modes;
 
   const safeCurrentIndex = Math.min(currentIndex, Math.max(0, passageSentences.length - 1));
+  const fullPassageDisplayIndex = passageListening && passageListeningIndex !== null
+    ? passageListeningIndex
+    : safeCurrentIndex;
+  const fullPassageDisplaySentence = passageSentences[fullPassageDisplayIndex];
   const hasNextWord = passageSentences.length > 0 && safeCurrentIndex < passageSentences.length - 1;
   const current = passageSentences[safeCurrentIndex] ?? passageSentences[0];
   const currentCloze = useMemo(
@@ -1358,30 +1362,32 @@ export default function PassagePractice({
                   <h2 className="text-base font-bold">지문 전체 듣기</h2>
                   <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
                     {passageListening
-                      ? `문장 ${Math.min((passageListeningIndex ?? 0) + 1, passageSentences.length)} / ${passageSentences.length} 듣는 중`
-                      : `${passageSentences.length}개 문장을 이어서 들어보세요.`}
+                      ? `재생 중 · 문장 ${Math.min(fullPassageDisplayIndex + 1, passageSentences.length)} / ${passageSentences.length}`
+                      : `현재 문장 ${Math.min(fullPassageDisplayIndex + 1, passageSentences.length)} / ${passageSentences.length}`}
                   </p>
                 </div>
               </div>
-              <div className="mt-4 max-h-56 space-y-2 overflow-y-auto rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4">
+              <div
+                className="mt-4 flex min-h-24 items-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] p-4 sm:p-5"
+                aria-live={passageListening ? 'polite' : undefined}
+                aria-atomic="true"
+              >
                 {hidePassageText && !passageListening ? (
                   <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     받아쓰기와 영작을 먼저 해본 뒤, 전체 듣기로 문장을 확인해 보세요.
                   </p>
-                ) : passageSentences.map((sentence, index) => (
-                  <p
-                    key={sentence.id}
-                    className={`rounded-lg px-2.5 py-1.5 text-sm leading-relaxed transition-colors ${
-                      passageListeningIndex === index
-                        ? 'bg-[hsl(var(--secondary))] font-bold text-[hsl(var(--secondary-foreground))]'
-                        : 'text-[hsl(var(--foreground))]'
-                    }`}
-                    data-testid={`text-full-passage-sentence-${sentence.id}`}
-                  >
-                    <span className="mr-2 font-mono text-[10px] text-[hsl(var(--muted-foreground))]">{index + 1}</span>
-                    {sentence.english}
-                  </p>
-                ))}
+                ) : fullPassageDisplaySentence ? (
+                  <div key={fullPassageDisplayIndex} className="soft-pop" data-testid="text-full-passage-current-sentence">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))]">
+                      Sentence {fullPassageDisplayIndex + 1}
+                    </p>
+                    <p className="mt-2 text-lg font-semibold leading-relaxed text-[hsl(var(--foreground))] sm:text-xl">
+                      {fullPassageDisplaySentence.english}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">재생할 지문이 없어요.</p>
+                )}
               </div>
             </div>
             <button
