@@ -1,5 +1,6 @@
 import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useAdminAccess } from '@/hooks/use-admin-access';
+import { Link } from 'wouter';
 import AdminAssignments from '@/components/admin-assignments';
 import AdminHomeVideoSettings from '@/components/admin-home-video-settings';
 import AdminAttendance from '@/components/admin-attendance';
@@ -38,6 +39,13 @@ export default function AdminUpload() {
         <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
           회원 과정과 과제를 관리하고 홈 영상을 설정할 수 있어요.
         </p>
+        <Link
+          href="/classroom"
+          data-testid="link-classroom-reader"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[hsl(var(--primary))] px-5 py-3 text-sm font-bold text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90"
+        >
+          수업 진행 도구 열기
+        </Link>
       </section>
 
       <AdminAttendance />

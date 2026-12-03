@@ -28,6 +28,7 @@ import {
   Home as HomeIcon,
   Layers3,
   Lightbulb,
+  LoaderCircle,
   RotateCcw,
   Sparkles,
   Target,
@@ -38,6 +39,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import PassagePractice, { type PassageEvaluation } from '@/components/passage-practice';
+import ClassroomLessonPage from '@/components/classroom-lesson-page';
 import ReadingComprehensionPractice from '@/components/reading-comprehension';
 import QuizAdmin from '@/components/quiz-admin';
 import QuizPractice from '@/components/quiz-practice';
@@ -778,6 +780,21 @@ function WordPracticePage() {
   );
 }
 
+function AdminClassroomRoute() {
+  const { isAdmin, isChecking } = useAdminAccess();
+
+  if (isChecking) {
+    return (
+      <div className="flex min-h-[420px] items-center justify-center">
+        <LoaderCircle className="animate-spin text-[hsl(var(--accent))]" size={28} />
+      </div>
+    );
+  }
+  if (!isAdmin) return <Redirect to="/dashboard" />;
+
+  return <ClassroomLessonPage />;
+}
+
 function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFlipped, setCardFlipped, quizAnswer, setQuizAnswer, onMarkLearned, listening, onListen, onRemove, metrics, onPassageProgress, content, quizContent, quizPosition, quizTotal, hasNextQuizWord, onNextQuizWord }: {
               level: Level; onLevelChange: (level: Level) => void; learned: boolean; onStart: (assignment?: Assignment) => Promise<void>; isAdmin: boolean; cardFlipped: boolean; setCardFlipped: (flipped: boolean) => void; quizAnswer: string | null; setQuizAnswer: (answer: string) => void; onMarkLearned: () => void; listening: boolean; onListen: () => void; onRemove: () => void; metrics: LearningMetrics; onPassageProgress: (evaluation: PassageEvaluation) => void; content: LearnContent; quizContent: LearnContent; quizPosition: number; quizTotal: number; hasNextQuizWord: boolean; onNextQuizWord: () => void;
 }) {
@@ -791,6 +808,7 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
     <Route path="/progress"><Progress learned={learned} /></Route>
     <Route path="/report"><LearningReport level={level} metrics={metrics} /></Route>
     <Route path="/admin"><AdminUpload /></Route>
+    <Route path="/classroom"><AdminClassroomRoute /></Route>
     <Route path="/phonics">
       <div className="w-full h-full min-h-[calc(100vh-4rem)] flex flex-col bg-amber-50 rounded-2xl overflow-hidden shadow-sm">
         <iframe src="/phonics.html" title="파닉스" className="w-full flex-1 border-0 min-h-[850px]" />
