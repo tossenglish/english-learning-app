@@ -6,23 +6,54 @@
   <title>토스일곡영어</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Jua&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
   <style>
+    /* 1. 🌸 핑크 블라썸 (기본 라이트) */
     :root {
-      --bg: #fff0f5; --surface: #ffffff; --ink: #122029; --muted: #5b6b77; --line: #ecd3de;
-      --accent: #d23a6e; --accent-ink: #ffffff; --hl: #ffe27a; --hl-ink: #122029; --soft: #ffe3ee;
-      --bg-a: #ffe3ec; --bg-b: #e6f1ff; --bg-c: #e3f8e6; --veil: rgba(255,255,255,.94);
-      --cat-line: #3b3245; --cheek: #ff9db8; --ear: #ffc7d3; --paw: rgba(255,120,160,.5);
-      --danger: #e03131; --danger-soft: #ffe3e3;
-      --en-color: #14306b; --ko-color: #0b7a55;
+      --bg: #fff0f5; --surface: #ffffff; --ink: #122029; --muted: #52616b; --line: #e6c6d4;
+      --accent: #c92a61; --accent-ink: #ffffff; --hl: #ffe066; --hl-ink: #111111; --soft: #ffe3ee;
+      --bg-a: #ffe3ec; --bg-b: #e6f1ff; --bg-c: #e3f8e6; --veil: rgba(255,255,255,.97);
+      --cat-line: #3b3245; --cheek: #ff9db8; --ear: #ffc7d3; --paw: rgba(255,120,160,.45);
+      --danger: #d62828; --danger-soft: #ffe3e3;
+      --en-color: #102a5c; --ko-color: #096b4a;
       --serif: "Source Serif 4", Georgia, serif;
       --sans: "Noto Sans KR", system-ui, sans-serif;
       --mono: "IBM Plex Mono", Consolas, monospace;
     }
+
+    /* 2. 📄 화이트 칠판 (강의실/프로젝터 고대비) */
+    :root[data-theme="whiteboard"] {
+      --bg: #f4f6f9; --surface: #ffffff; --ink: #0f172a; --muted: #475569; --line: #cbd5e1;
+      --accent: #1d4ed8; --accent-ink: #ffffff; --hl: #fde047; --hl-ink: #0f172a; --soft: #dbeafe;
+      --bg-a: #f8fafc; --bg-b: #eff6ff; --bg-c: #f1f5f9; --veil: rgba(255,255,255,.99);
+      --paw: rgba(59,130,246,.22);
+      --en-color: #0b132b; --ko-color: #0f5132;
+    }
+
+    /* 3. 📜 웜 페이퍼 (눈 편한 원서/아이보리) */
+    :root[data-theme="paper"] {
+      --bg: #f3ede0; --surface: #fbf8f1; --ink: #241e18; --muted: #5c5246; --line: #d6cbb8;
+      --accent: #9a3412; --accent-ink: #ffffff; --hl: #fcd34d; --hl-ink: #1c1917; --soft: #f3e5d0;
+      --bg-a: #f5efe4; --bg-b: #ede4d3; --bg-c: #e8decb; --veil: rgba(251,248,241,.98);
+      --paw: rgba(154,52,18,.22);
+      --en-color: #1c1917; --ko-color: #1e4d3b;
+    }
+
+    /* 4. 🌲 칠판 그린 (클래식 학교 칠판) */
+    :root[data-theme="chalkboard"] {
+      --bg: #162b24; --surface: #1e382f; --ink: #f4f7f5; --muted: #b0c4bc; --line: #34574b;
+      --accent: #fbbf24; --accent-ink: #162b24; --hl: #fde047; --hl-ink: #111827; --soft: #294c40;
+      --bg-a: #132620; --bg-b: #1b362d; --bg-c: #152b25; --veil: rgba(26,49,41,.97);
+      --paw: rgba(251,191,36,.22);
+      --en-color: #ffffff; --ko-color: #fde68a;
+      color-scheme: dark;
+    }
+
+    /* 5. 🌙 미드나잇 다크 (야간/고대비 다크) */
     :root[data-theme="dark"] {
-      --bg: #1b1330; --surface: #16232d; --ink: #e8eef2; --muted: #93a4b0; --line: #3a2c46;
-      --accent: #ff9fc0; --accent-ink: #2a0f1a; --hl: #ffe27a; --hl-ink: #122029; --soft: #4a2236;
-      --bg-a: #2a1b3d; --bg-b: #172a45; --bg-c: #1b3a3a; --veil: rgba(22,35,45,.94);
-      --paw: rgba(255,170,200,.35);
-      --en-color: #f2f6ff; --ko-color: #7fe0b4;
+      --bg: #131122; --surface: #1c1a30; --ink: #f1f5f9; --muted: #9ea8bd; --line: #353152;
+      --accent: #ff8fb8; --accent-ink: #1f0a14; --hl: #fde047; --hl-ink: #0f172a; --soft: #3d2238;
+      --bg-a: #1a1630; --bg-b: #132238; --bg-c: #152b2e; --veil: rgba(24,22,42,.97);
+      --paw: rgba(255,143,184,.25);
+      --en-color: #f8fafc; --ko-color: #6ee7b7;
       color-scheme: dark;
     }
 
@@ -63,7 +94,7 @@
 
     .panel {
       background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
-      padding: 20px; min-width: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      padding: 20px; min-width: 0; box-shadow: 0 4px 15px rgba(0,0,0,0.03);
     }
     .stage { display: flex; flex-direction: column; gap: 16px; position: relative; }
 
@@ -72,22 +103,24 @@
       padding: 28px 24px; min-height: 180px; display: flex; flex-direction: column; justify-content: center;
       transition: all 0.3s ease;
       user-select: text;
+      position: relative;
     }
     .sentence {
       position: relative; isolation: isolate;
       font-family: var(--serif); font-size: 24px; line-height: 1.8;
       margin: 0; text-wrap: pretty;
       user-select: text;
+      color: var(--en-color);
     }
-    .sentence.ko { font-family: var(--sans); font-size: 20px; line-height: 1.8; font-weight: 500; }
+    .sentence.ko { font-family: var(--sans); font-size: 20px; line-height: 1.8; font-weight: 500; color: var(--ko-color); }
 
     .word {
       position: relative; z-index: 1; font: inherit; color: inherit; background: transparent;
       border: 0; border-bottom: 1.5px dashed var(--line); padding: 0 2px; margin: 0;
-      cursor: pointer; border-radius: 4px; transition: color 0.15s;
+      cursor: pointer; border-radius: 4px; transition: color 0.15s, background 0.15s;
     }
     .word:hover { border-bottom-color: var(--accent); background: var(--soft); }
-    .word.sel { border-bottom: 2px solid var(--accent); font-weight: 600; }
+    .word.sel { border-bottom: 2px solid var(--accent); font-weight: 600; background: var(--hl); color: var(--hl-ink); }
     .word.on { background: transparent; color: var(--hl-ink); }
 
     .chunk-slash {
@@ -102,8 +135,80 @@
     }
 
     .koline {
-      font-size: 1.05rem; color: var(--muted); margin: 0; border-top: 1px dashed var(--line);
-      padding-top: 12px; line-height: 1.6;
+      font-size: 1.08rem; color: var(--ko-color); margin: 0; border-top: 1px dashed var(--line);
+      padding-top: 12px; line-height: 1.65; font-weight: 500;
+    }
+
+    /* 전체화면 단어 뜻 상단 고정 배지 */
+    .fs-word-badge {
+      display: none;
+    }
+    body.is-fullscreen .fs-word-badge.active {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: 0 auto 22px;
+      padding: 10px 22px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: badgePop 0.18s ease-out;
+    }
+    .fs-badge-en {
+      font-family: var(--serif);
+      font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+      font-weight: 700;
+      color: var(--en-color);
+    }
+    .fs-badge-arrow {
+      color: var(--muted);
+      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+      font-weight: 700;
+    }
+    .fs-badge-ko {
+      font-family: var(--sans);
+      font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .fs-badge-spk {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s;
+    }
+    .fs-badge-spk:hover {
+      transform: scale(1.1);
+      border-color: var(--accent);
+    }
+    .fs-badge-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .fs-badge-close:hover {
+      color: var(--ink);
+    }
+    @keyframes badgePop {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .drag-speak-popup {
@@ -111,7 +216,7 @@
       display: none;
       z-index: 9999;
       background: var(--ink);
-      color: #fff;
+      color: var(--surface);
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 13px;
@@ -127,6 +232,7 @@
     }
     .drag-speak-popup:hover {
       background: var(--accent);
+      color: var(--accent-ink);
       transform: translate(-50%, -105%) scale(1.04);
     }
     @keyframes popfade {
@@ -162,9 +268,9 @@
       background: var(--bg); display: flex; flex-direction: column; gap: 8px;
     }
     .dict-header { display: flex; align-items: center; justify-content: space-between; }
-    .dict-word { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; }
+    .dict-word { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; color: var(--en-color); }
     .dict-phonetic { font-size: 0.85rem; color: var(--muted); }
-    .dict-meaning { font-size: 1.05rem; font-weight: 600; color: var(--accent); }
+    .dict-meaning { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
     .dict-endef { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
 
     .tab-header { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 12px; }
@@ -183,7 +289,7 @@
     .item:hover { border-color: var(--line); background: var(--soft); }
     .item[aria-current="true"] { background: var(--soft); border-color: var(--accent); }
     .item .n { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
-    .item .ko { font-size: 0.82rem; color: var(--muted); }
+    .item .ko { font-size: 0.82rem; color: var(--ko-color); opacity: 0.9; }
 
     .vocab-list { display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow-y: auto; }
     .vocab-item {
@@ -199,7 +305,9 @@
     @media (max-width:720px) { .ed { grid-template-columns: minmax(0,1fr); } }
     .ed textarea { width: 100%; min-height: 200px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; }
 
-    /* 전체화면 */
+    /* =========================================
+       전체화면 공통 스타일
+       ========================================= */
     body.is-fullscreen { overflow: hidden !important; }
     body.is-fullscreen header,
     body.is-fullscreen .top-toolbar,
@@ -215,7 +323,19 @@
     body.is-fullscreen .grid {
       display: block !important; width: 100vw !important; height: 100vh !important;
     }
-    body.is-fullscreen .panel.stage {
+
+    body.is-fullscreen .sentence { color: var(--en-color); }
+    body.is-fullscreen .koline, body.is-fullscreen .sentence.ko { color: var(--ko-color); }
+    body.is-fullscreen .word.sel {
+      background: var(--hl);
+      color: var(--hl-ink);
+      border-bottom: 3px solid var(--accent);
+    }
+
+    /* =========================================
+       전체화면 모드 A: 기존 1문장 카드 방식 (fs-card)
+       ========================================= */
+    body.is-fullscreen.fs-card .panel.stage {
       width: 100vw !important; height: 100vh !important;
       border: 0 !important; border-radius: 0 !important;
       background: transparent !important; box-shadow: none !important;
@@ -223,53 +343,119 @@
       justify-content: center !important; align-items: center !important;
       padding: 40px 60px !important;
     }
-
-    body.is-fullscreen .sentence-card {
+    body.is-fullscreen.fs-card .sentence-card {
       background: var(--veil) !important; border: 2px solid var(--line) !important;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.08) !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12) !important;
       width: min(1300px, 92vw) !important; min-height: auto !important;
       padding: clamp(30px, 6vh, 80px) clamp(20px, 5vw, 60px) !important;
       border-radius: 28px !important; text-align: center !important;
       backdrop-filter: blur(8px);
     }
-
-    body.is-fullscreen .sentence {
-      font-size: clamp(2.2rem, 5.2vw, 4.8rem) !important;
+    body.is-fullscreen.fs-card .sentence {
+      font-size: clamp(2.1rem, 4.8vw, 4.4rem) !important;
       line-height: 1.45 !important; text-align: center !important; font-weight: 500;
     }
-    body.is-fullscreen .sentence.ko {
+    body.is-fullscreen.fs-card .sentence.ko {
       font-size: clamp(1.8rem, 4.2vw, 3.8rem) !important; line-height: 1.55 !important;
     }
-    body.is-fullscreen .koline {
-      font-size: clamp(1.2rem, 2.4vw, 2.2rem) !important; text-align: center !important;
+    body.is-fullscreen.fs-card .koline {
+      font-size: clamp(1.25rem, 2.5vw, 2.25rem) !important; text-align: center !important;
       margin-top: 24px !important; padding-top: 20px !important;
     }
 
-    /* 둘 다 보기 + 전체화면: 영어/한글 색 구분 */
-    body.is-fullscreen .sentence { color: var(--en-color); }
-    body.is-fullscreen .koline, body.is-fullscreen .sentence.ko { color: var(--ko-color); }
+    /* =========================================
+       전체화면 모드 B: 전체 문장 보기 방식 (fs-all)
+       ========================================= */
+    body.is-fullscreen.fs-all .panel.stage {
+      width: 100vw !important; height: 100vh !important;
+      border: 0 !important; border-radius: 0 !important;
+      background: transparent !important; box-shadow: none !important;
+      display: flex !important; flex-direction: column !important;
+      justify-content: flex-start !important; align-items: center !important;
+      padding: 20px 24px 80px !important;
+    }
+    body.is-fullscreen.fs-all .sentence-card {
+      background: var(--veil) !important; border: 2px solid var(--line) !important;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12) !important;
+      width: min(1480px, 96vw) !important;
+      height: calc(100vh - 104px) !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      padding: 28px 42px 48px !important;
+      border-radius: 24px !important;
+      text-align: left !important;
+      justify-content: flex-start !important;
+      backdrop-filter: blur(8px);
+    }
+    .fs-passage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+    .fs-passage-item {
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: rgba(128, 128, 128, 0.06);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .fs-passage-item:hover {
+      border-color: var(--line);
+    }
+    .fs-passage-item.active {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .fs-passage-num {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+    body.is-fullscreen.fs-all .sentence {
+      font-size: clamp(1.45rem, 2.5vw, 2.3rem) !important;
+      line-height: 1.6 !important;
+      text-align: left !important;
+      font-weight: 500;
+    }
+    body.is-fullscreen.fs-all .sentence.ko {
+      font-size: clamp(1.3rem, 2.2vw, 2.0rem) !important;
+      line-height: 1.65 !important;
+    }
+    body.is-fullscreen.fs-all .koline {
+      font-size: clamp(1.05rem, 1.7vw, 1.5rem) !important;
+      text-align: left !important;
+      margin-top: 12px !important;
+      padding-top: 12px !important;
+    }
 
     /* 클릭한 단어에 상응하는 구절 강조 */
     .ko-chunk { border-radius: 6px; padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-    .ko-chunk.match { background: var(--hl); color: var(--hl-ink); font-weight: 700; }
+    .ko-word { border-radius: 6px; padding: 0 2px; transition: background 0.15s, color 0.15s; }
+    .ko-word.match, .ko-chunk.match { background: var(--hl); color: var(--hl-ink); font-weight: 700; }
     .word.in-chunk { border-bottom: 3px solid var(--ko-color); }
-    .match-note { display: block; font-size: 0.7em; opacity: .7; }
+    .match-note { display: block; font-size: 0.78em; opacity: .8; margin-top: 6px; }
 
     .fs-floating-bar {
-      display: none; position: fixed; bottom: 24px; left: 50%;
+      display: none; position: fixed; bottom: 18px; left: 50%;
       transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line);
-      padding: 8px 18px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      z-index: 999; opacity: 0.35; transition: opacity 0.2s ease;
+      padding: 8px 18px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 999; opacity: 0.82; transition: opacity 0.2s ease;
     }
     .fs-floating-bar:hover { opacity: 1; }
-    body.is-fullscreen .fs-floating-bar { display: flex; align-items: center; gap: 10px; }
+    body.is-fullscreen .fs-floating-bar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
 
     .fs-exit-btn {
-      display: none; position: fixed; top: 20px; right: 24px;
+      display: none; position: fixed; top: 18px; right: 24px;
       background: var(--surface); border: 1px solid var(--line); border-radius: 50%;
       width: 44px; height: 44px; font-size: 20px; font-weight: bold;
       color: var(--ink); cursor: pointer; z-index: 999;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12); opacity: 0.4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18); opacity: 0.7;
       transition: opacity 0.2s ease, transform 0.15s ease;
       align-items: center; justify-content: center;
     }
@@ -358,6 +544,18 @@
     <button class="btn" id="fsPrev">◀ 이전</button>
     <button class="btn primary" id="fsPlay">▶ 재생</button>
     <button class="btn" id="fsNext">다음 ▶</button>
+    <div class="seg" role="group" aria-label="전체화면 보기 방식">
+      <button type="button" id="fsLayoutCard" data-fslayout="card" aria-pressed="false">1문장 카드</button>
+      <button type="button" id="fsLayoutAll" data-fslayout="all" aria-pressed="true">전체 문장</button>
+    </div>
+    <button class="btn" id="fsModeToggle" title="영어만 / 둘 다 전환">한글 숨기기</button>
+    <select id="fsThemeSelect" title="화면 테마 선택" style="padding:5px 8px; font-size:0.83rem;">
+      <option value="pink">🌸 핑크 블라썸</option>
+      <option value="whiteboard">📄 화이트 칠판</option>
+      <option value="paper">📜 웜 페이퍼</option>
+      <option value="chalkboard">🌲 칠판 그린</option>
+      <option value="dark">🌙 미드나잇 다크</option>
+    </select>
     <span class="count" id="fsCount" style="font-family:var(--mono); font-size:0.85rem; margin-left:4px;"></span>
   </div>
 
@@ -374,7 +572,13 @@
       <div class="controls">
         <button class="btn" id="startQuizBtn" style="font-weight:700;">🎮 단어 퀴즈</button>
         <select id="presetSelector" style="font-weight:600; color:var(--accent);"></select>
-        <button class="btn" id="themeBtn">🌓 테마 변경</button>
+        <select id="themeSelect" title="화면 테마 선택" style="font-weight:600;">
+          <option value="pink">🌸 핑크 블라썸 (기본)</option>
+          <option value="whiteboard">📄 화이트 칠판 (고대비)</option>
+          <option value="paper">📜 웜 페이퍼 (눈 편한)</option>
+          <option value="chalkboard">🌲 칠판 그린 (학교 칠판)</option>
+          <option value="dark">🌙 미드나잇 다크 (야간)</option>
+        </select>
       </div>
     </header>
 
@@ -414,9 +618,18 @@
 
     <div class="grid">
       <section class="panel stage" aria-label="읽기 화면">
-        <div class="sentence-card">
-          <p class="sentence" id="sentence" lang="en"></p>
-          <p class="koline" id="koline" hidden></p>
+        <div class="sentence-card" id="sentenceCard">
+          <div class="fs-word-badge" id="fsWordBadge">
+            <span class="fs-badge-en" id="fsBadgeEn"></span>
+            <span class="fs-badge-arrow">→</span>
+            <span class="fs-badge-ko" id="fsBadgeKo"></span>
+            <button type="button" class="fs-badge-spk" id="fsBadgeSpk" title="발음 다시 듣기">🔊</button>
+            <button type="button" class="fs-badge-close" id="fsBadgeClose" title="단어 뜻 닫기">✕</button>
+          </div>
+          <div id="stageBody">
+            <p class="sentence" id="sentence" lang="en"></p>
+            <p class="koline" id="koline" hidden></p>
+          </div>
         </div>
 
         <div class="controls" id="stageControls" style="justify-content: space-between;">
@@ -581,14 +794,32 @@
   var currentPresetIdx = load("ra.cur_preset") || 0;
   if(currentPresetIdx >= presets.length) currentPresetIdx = 0;
 
-  var idx = 0, mode = "en", playing = false, auto = true;
+  var idx = 0, mode = "en", prevModeBeforeFs = null, playing = false, auto = true;
+  var fsLayout = load("ra.fslayout") || "all";
+  var currentTheme = load("ra.theme") || "pink";
   var showChunks = true;
   var currentSentenceRepeatCount = 1;
   var targetRepeatCount = 1;
   var utter = null, wordEls = [], selectedWord = "", voices = [];
   var tts = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
   var draggedTextToSpeak = "";
-  var picked = null; // 클릭한 단어의 위치 { s: 문장, chunk: 구절 번호 }
+  var picked = null;
+
+  /* 5가지 테마 적용 */
+  function applyTheme(themeName){
+    currentTheme = themeName || "pink";
+    save("ra.theme", currentTheme);
+    if(currentTheme === "pink"){
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+    }
+    if($("themeSelect")) $("themeSelect").value = currentTheme;
+    if($("fsThemeSelect")) $("fsThemeSelect").value = currentTheme;
+  }
+
+  $("themeSelect").addEventListener("change", function(){ applyTheme(this.value); });
+  $("fsThemeSelect").addEventListener("change", function(){ applyTheme(this.value); });
 
   function parseText(t){
     return t.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
@@ -621,94 +852,357 @@
     return null;
   }
 
+  function applyFsLayoutClasses(){
+    document.body.classList.remove("fs-card", "fs-all");
+    if(document.body.classList.contains("is-fullscreen")){
+      document.body.classList.add(fsLayout === "card" ? "fs-card" : "fs-all");
+    }
+    document.querySelectorAll("[data-fslayout]").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.dataset.fslayout === fsLayout ? "true" : "false");
+    });
+  }
+
+  function setFsLayout(nextLayout){
+    fsLayout = nextLayout;
+    save("ra.fslayout", fsLayout);
+    applyFsLayoutClasses();
+    renderStage();
+  }
+
+  document.querySelectorAll("[data-fslayout]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setFsLayout(btn.dataset.fslayout);
+    });
+  });
+
+  function setMode(nextMode){
+    mode = nextMode;
+    document.querySelectorAll(".seg button[data-mode]").forEach(function(x){
+      x.setAttribute("aria-pressed", x.dataset.mode === mode ? "true" : "false");
+    });
+    if($("fsModeToggle")){
+      $("fsModeToggle").textContent = mode === "both" ? "한글 숨기기" : "한글 켜기";
+    }
+    clearHL();
+    renderStage();
+  }
+
+  function updateFsWordBadge(enText, koText){
+    var badge = $("fsWordBadge");
+    if(!badge) return;
+    if(!enText){
+      badge.classList.remove("active");
+      return;
+    }
+    $("fsBadgeEn").textContent = enText;
+    $("fsBadgeKo").textContent = koText || "뜻 찾는 중...";
+    badge.classList.add("active");
+  }
+
+  $("fsBadgeSpk").addEventListener("click", function(e){
+    e.stopPropagation();
+    var w = $("fsBadgeEn").textContent;
+    if(w) speakWordAudio(w, 0.95);
+  });
+
+  $("fsBadgeClose").addEventListener("click", function(e){
+    e.stopPropagation();
+    selectedWord = "";
+    picked = null;
+    updateFsWordBadge("", "");
+    document.querySelectorAll(".word.sel").forEach(function(x){ x.classList.remove("sel"); });
+    markMatch();
+  });
+
+  /* 문장 영어 영역 생성 헬퍼 */
+  function buildEnglishParagraph(s, sentenceIndex, isActiveSentence){
+    var p = document.createElement("p");
+    p.className = "sentence";
+    p.lang = "en";
+    if(isActiveSentence){
+      p.id = "sentence";
+      p.style.fontFamily = $("fontSelect").value;
+      if(!document.body.classList.contains("is-fullscreen")){
+        p.style.fontSize = $("fontSizeRange").value + "px";
+      }
+      p.style.lineHeight = $("lineHeightRange").value;
+      cur = document.createElement("div");
+      cur.className = "cursor";
+      p.appendChild(cur);
+    }
+
+    var rawEn = s.en;
+    var re = /[A-Za-z]+(?:['’][A-Za-z]+)*(?:-[A-Za-z]+)*|\/|[^A-Za-z\/]+/g, m;
+    var localWordList = [];
+    while((m = re.exec(rawEn))){
+      var token = m[0];
+      if(token === "/"){
+        if(showChunks){
+          var slashSpan = document.createElement("span");
+          slashSpan.className = "chunk-slash";
+          slashSpan.textContent = "/";
+          p.appendChild(slashSpan);
+        }
+      } else if(/^[A-Za-z]/.test(token)){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "word";
+        b.textContent = token;
+        b.dataset.start = m.index;
+        b.dataset.end = m.index + token.length;
+        b.dataset.chunk = rawEn.slice(0, m.index).split("/").length - 1;
+        b.dataset.sidx = sentenceIndex;
+        if(selectedWord && token.replace(/[^A-Za-z]/g, "").toLowerCase() === selectedWord){
+          b.classList.add("sel");
+        }
+        b.addEventListener("click", onWordClick);
+        p.appendChild(b);
+        localWordList.push(b);
+      } else {
+        p.appendChild(document.createTextNode(token));
+      }
+    }
+    if(isActiveSentence){
+      wordEls = localWordList;
+    }
+    return p;
+  }
+
+  /* 문장 한글 영역 생성 헬퍼 */
+  function buildKoreanParagraph(s, isActiveSentence){
+    var kl = document.createElement("p");
+    kl.className = "koline";
+    if(isActiveSentence) kl.id = "koline";
+    kl.hidden = mode !== "both";
+    if(!s.ko){
+      kl.textContent = "(한글 번역 없음 - 상단 '자동 번역' 클릭 가능)";
+      return kl;
+    }
+    s.ko.split("/").forEach(function(part, i){
+      if(i > 0){
+        if(showChunks){
+          var slash = document.createElement("span");
+          slash.className = "chunk-slash";
+          slash.textContent = "/";
+          kl.append(" ", slash, " ");
+        } else {
+          kl.append(" ");
+        }
+      }
+      var span = document.createElement("span");
+      span.className = "ko-chunk";
+      part.trim().split(/\s+/).forEach(function(t, k){
+        if(k) span.append(" ");
+        var w = document.createElement("span");
+        w.className = "ko-word";
+        w.textContent = t;
+        span.appendChild(w);
+      });
+      kl.appendChild(span);
+    });
+    return kl;
+  }
+
   /* 렌더링 */
   function renderStage(){
-    var s = sentences[idx], box = $("sentence");
-    box.textContent = ""; wordEls = []; cur = null; shown = -1; floorIdx = -1; curTop = -1;
+    var stageBody = $("stageBody");
+    stageBody.textContent = "";
+    wordEls = []; cur = null; shown = -1; floorIdx = -1; curTop = -1;
     hideDragPopup();
+
+    var s = sentences[idx];
+    if(!picked || picked.s !== s){
+      updateFsWordBadge("", "");
+    }
     
     var countText = sentences.length ? (idx + 1) + " / " + sentences.length : "0 / 0";
     $("count").textContent = countText;
     $("fsCount").textContent = countText;
 
-    if(!s){
-      box.textContent = "등록된 문장이 없습니다. 아래 편집기에서 문장을 작성하거나 프리셋을 선택하세요.";
-      $("koline").hidden = true; renderList(); return;
+    if(!sentences.length){
+      var emptyP = document.createElement("p");
+      emptyP.className = "sentence";
+      emptyP.textContent = "등록된 문장이 없습니다. 아래 편집기에서 문장을 작성하거나 프리셋을 선택하세요.";
+      stageBody.appendChild(emptyP);
+      renderList();
+      return;
     }
 
-    if(mode === "ko"){
-      box.className = "sentence ko"; box.removeAttribute("lang"); box.lang = "ko";
-      var koText = s.ko || "(한글 번역이 없습니다. [자동 번역]을 눌러보세요.)";
-      if(!showChunks) koText = koText.replace(/\s*\/\s*/g, " ");
-      box.textContent = koText;
-    } else {
-      box.className = "sentence"; box.lang = "en";
-      cur = document.createElement("div"); cur.className = "cursor"; box.appendChild(cur);
+    var isFs = document.body.classList.contains("is-fullscreen");
 
-      var rawEn = s.en;
-      var re = /[A-Za-z]+(?:['’][A-Za-z]+)*(?:-[A-Za-z]+)*|\/|[^A-Za-z\/]+/g, m;
-      while((m = re.exec(rawEn))){
-        var token = m[0];
-        if(token === "/"){
-          if(showChunks){
-            var slashSpan = document.createElement("span");
-            slashSpan.className = "chunk-slash";
-            slashSpan.textContent = "/";
-            box.appendChild(slashSpan);
-          }
-        } else if(/^[A-Za-z]/.test(token)){
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "word"; b.textContent = token;
-          b.dataset.start = m.index; b.dataset.end = m.index + token.length;
-          b.dataset.chunk = rawEn.slice(0, m.index).split("/").length - 1;
-          if(selectedWord && token.toLowerCase() === selectedWord) b.classList.add("sel");
-          b.addEventListener("click", onWordClick);
-          box.appendChild(b); wordEls.push(b);
+    if(isFs && fsLayout === "all"){
+      /* 전체화면 - 전체 문장 보기 모드 */
+      var listWrap = document.createElement("div");
+      listWrap.className = "fs-passage-list";
+
+      sentences.forEach(function(item, i){
+        var isCur = (i === idx);
+        var cardItem = document.createElement("div");
+        cardItem.className = "fs-passage-item" + (isCur ? " active" : "");
+        cardItem.dataset.sidx = i;
+
+        var numBadge = document.createElement("span");
+        numBadge.className = "fs-passage-num";
+        numBadge.textContent = ("0" + (i + 1)).slice(-2);
+        cardItem.appendChild(numBadge);
+
+        if(mode === "ko"){
+          var koOnly = document.createElement("p");
+          koOnly.className = "sentence ko";
+          koOnly.lang = "ko";
+          var koText = item.ko || "(한글 번역이 없습니다.)";
+          if(!showChunks) koText = koText.replace(/\s*\/\s*/g, " ");
+          koOnly.textContent = koText;
+          cardItem.appendChild(koOnly);
         } else {
-          box.appendChild(document.createTextNode(token));
+          var enP = buildEnglishParagraph(item, i, isCur);
+          var koP = buildKoreanParagraph(item, isCur);
+          cardItem.appendChild(enP);
+          cardItem.appendChild(koP);
         }
+
+        cardItem.addEventListener("click", function(e){
+          if(e.target.closest(".word")) return;
+          var sel = window.getSelection();
+          if(sel && sel.toString().trim().length > 0) return;
+          if(idx !== i){
+            idx = i;
+            currentSentenceRepeatCount = 1;
+            picked = null;
+            selectedWord = "";
+            renderStage();
+            if(playing) speakSentence(); else stopSpeech();
+          }
+        });
+
+        listWrap.appendChild(cardItem);
+      });
+
+      stageBody.appendChild(listWrap);
+
+      var activeEl = listWrap.querySelector(".fs-passage-item.active");
+      if(activeEl){
+        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } else {
+      /* 일반화면 또는 전체화면 1문장 카드 방식 */
+      if(mode === "ko"){
+        var box = document.createElement("p");
+        box.className = "sentence ko";
+        box.id = "sentence";
+        box.lang = "ko";
+        var koText = s.ko || "(한글 번역이 없습니다. [자동 번역]을 눌러보세요.)";
+        if(!showChunks) koText = koText.replace(/\s*\/\s*/g, " ");
+        box.textContent = koText;
+        stageBody.appendChild(box);
+      } else {
+        stageBody.appendChild(buildEnglishParagraph(s, idx, true));
+        stageBody.appendChild(buildKoreanParagraph(s, true));
       }
     }
 
-    var kl = $("koline");
-    kl.hidden = mode !== "both";
-    renderKoline(s);
     markMatch();
     renderList();
   }
 
-  function renderKoline(s){
-    var kl = $("koline"); kl.textContent = "";
-    if(!s.ko){ kl.textContent = "(한글 번역 없음 - 상단 '자동 번역' 클릭 가능)"; return; }
-    s.ko.split("/").forEach(function(part, i){
-      if(i > 0){
-        if(showChunks){
-          var slash = document.createElement("span");
-          slash.className = "chunk-slash"; slash.textContent = "/";
-          kl.append(" ", slash, " ");
-        } else kl.append(" ");
-      }
-      var span = document.createElement("span");
-      span.className = "ko-chunk"; span.textContent = part.trim();
-      kl.appendChild(span);
-    });
+  /* 클릭한 영어 단어 ↔ 한글 단어 강조 */
+  var koCache = {};
+  function onlineMeanings(word){
+    if(!koCache[word]){
+      koCache[word] = fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|ko")
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if(!res || +res.responseStatus >= 400) throw new Error("translation failed");
+          var out = [res.responseData.translatedText];
+          (res.matches || []).forEach(function(x){
+            if(+x.match >= 0.99 && String(x.segment).trim().toLowerCase() === word) out.push(x.translation);
+          });
+          return out.filter(function(t){ return /[가-힣]/.test(t); });
+        })
+        .catch(function(){ delete koCache[word]; return []; });
+    }
+    return koCache[word];
   }
 
-  /* 클릭한 영어 단어의 구절 ↔ 한글 구절 강조 (/ 로 나눈 순서대로 짝지음) */
-  function markMatch(){
+  var PARTICLE = /^(은|는|이|가|을|를|의|에|도|로|으로|와|과|만|들|들이|들은|들을|들의|에서|에게|부터|까지|보다|처럼)?[.,!?'"”’]*$/;
+  var ENDING = /(스럽게|스러운|적으로|적인|하게|하는|하다|해지다|되다|되는|이다|시키다|롭게|로운|한|할|히|게|다|적|의|은|는|을|를)$/;
+  var SKIP = ["하다", "되다", "있다", "없다", "이다", "것", "수"];
+
+  function findKoWord(meanings, els, position, klContainer){
+    var best = [], score = 0;
+    meanings.join(",").replace(/\([^)]*\)/g, "").split(/[,;\/·\s]+/).forEach(function(token){
+      token = token.replace(/[^가-힣]/g, "");
+      if(!token || SKIP.indexOf(token) > -1) return;
+      var stems = [token], cut = token.replace(ENDING, "");
+      if(cut && cut !== token) stems.push(cut);
+      stems.forEach(function(stem){
+        els.forEach(function(el){
+          var t = el.textContent;
+          if(t.indexOf(stem) !== 0) return;
+          if(stem.length < 2 && !PARTICLE.test(t.slice(stem.length))) return;
+          if(stem.length > score){ best = [el]; score = stem.length; }
+          else if(stem.length === score && best.indexOf(el) < 0) best.push(el);
+        });
+      });
+    });
+    var all = Array.prototype.slice.call(klContainer.querySelectorAll(".ko-word"));
+    best.sort(function(x, y){
+      return Math.abs(all.indexOf(x) / all.length - position) - Math.abs(all.indexOf(y) / all.length - position);
+    });
+    return best[0] || null;
+  }
+
+  function setNote(kl, text){
+    if(!kl) return;
+    var old = kl.querySelector(".match-note");
+    if(old) old.remove();
+    if(!text) return;
+    var note = document.createElement("span"); note.className = "match-note"; note.textContent = text;
+    kl.appendChild(note);
+  }
+
+  async function markMatch(){
     var s = sentences[idx];
     if(picked && picked.s !== s) picked = null;
     var kl = $("koline");
-    var old = kl.querySelector(".match-note"); if(old) old.remove();
+    var mine = picked;
+
+    document.querySelectorAll(".koline .match").forEach(function(el){ el.classList.remove("match"); });
+    document.querySelectorAll(".word.in-chunk").forEach(function(w){ w.classList.remove("in-chunk"); });
+    document.querySelectorAll(".koline").forEach(function(k){ setNote(k, ""); });
+
+    if(!kl || !mine || !s.ko || mode !== "both") return;
+
     var parts = kl.querySelectorAll(".ko-chunk");
-    var count = s ? s.en.split("/").length : 0;
-    var paired = !!picked && count > 1 && parts.length === count;
-    parts.forEach(function(el, i){ el.classList.toggle("match", paired && i === picked.chunk); });
-    wordEls.forEach(function(w){ w.classList.toggle("in-chunk", paired && mode === "both" && +w.dataset.chunk === picked.chunk); });
-    if(picked && !paired && s.ko){
-      var note = document.createElement("span"); note.className = "match-note";
-      note.textContent = "※ 부분 강조를 보려면 영어와 한글을 / 로 같은 개수만큼 나눠 주세요.";
-      kl.appendChild(note);
+    var count = s.en.split("/").length;
+    var chunk = count > 1 && parts.length === count ? parts[mine.chunk] : null;
+    var areas = chunk ? [chunk, kl] : [kl];
+
+    function search(meanings){
+      for(var i = 0; i < areas.length; i++){
+        var hit = findKoWord(meanings, Array.prototype.slice.call(areas[i].querySelectorAll(".ko-word")), mine.position, kl);
+        if(hit) return hit;
+      }
+      return null;
+    }
+
+    var local = findInGlossary(mine.word);
+    var hit = local ? search([local.meaning]) : null;
+    if(!hit){
+      setNote(kl, "대응하는 단어를 찾는 중...");
+      var meanings = await onlineMeanings(mine.word);
+      if(picked !== mine || !parts[0] || !parts[0].isConnected) return;
+      setNote(kl, "");
+      hit = search(meanings);
+    }
+
+    if(hit) {
+      hit.classList.add("match");
+    } else if(chunk){
+      chunk.classList.add("match");
+      wordEls.forEach(function(w){ w.classList.toggle("in-chunk", +w.dataset.chunk === mine.chunk); });
+    } else {
+      setNote(kl, "※ 문장 속 일치 어절은 찾지 못했으나 상단 배지에 단어 뜻이 표시됩니다.");
     }
   }
 
@@ -729,7 +1223,7 @@
         b.appendChild(k);
       }
       b.addEventListener("click", function(){
-        idx = i; currentSentenceRepeatCount = 1; renderStage();
+        idx = i; currentSentenceRepeatCount = 1; picked = null; selectedWord = ""; renderStage();
         if(playing) speakSentence(); else stopSpeech();
       });
       li.appendChild(b); ol.appendChild(li);
@@ -888,7 +1382,7 @@
       } else {
         currentSentenceRepeatCount = 1;
         if(playing && auto && idx < sentences.length - 1){
-          idx++; renderStage(); speakSentence();
+          idx++; picked = null; selectedWord = ""; renderStage(); speakSentence();
         } else {
           playing = false; updatePlay();
         }
@@ -953,34 +1447,64 @@
   /* 단어 사전 & 보관함 */
   var activeWordObj = null;
   async function onWordClick(e){
+    e.stopPropagation();
     var sel = window.getSelection();
     if(sel && sel.toString().trim().length > 0) return;
 
-    var raw = e.currentTarget.textContent;
+    var btn = e.currentTarget;
+    var clickedSentenceIdx = parseInt(btn.dataset.sidx, 10);
+    var raw = btn.textContent;
     var clean = raw.replace(/[^A-Za-z]/g, "").toLowerCase();
     if(!clean) return;
+
     selectedWord = clean;
     if(playing){ playing = false; stopSpeech(); updatePlay(); }
-    picked = { s: sentences[idx], chunk: +e.currentTarget.dataset.chunk };
+
+    if(!isNaN(clickedSentenceIdx) && clickedSentenceIdx !== idx){
+      idx = clickedSentenceIdx;
+      currentSentenceRepeatCount = 1;
+      renderStage();
+    }
+
+    var matchedBtn = null;
+    for(var i = 0; i < wordEls.length; i++){
+      if(wordEls[i].textContent === raw && wordEls[i].dataset.start === btn.dataset.start){
+        matchedBtn = wordEls[i];
+        break;
+      }
+    }
+    var targetBtn = matchedBtn || btn;
+
+    picked = {
+      s: sentences[idx],
+      chunk: +targetBtn.dataset.chunk,
+      word: clean,
+      position: wordEls.length ? (Math.max(0, wordEls.indexOf(targetBtn)) / wordEls.length) : 0
+    };
     markMatch();
-    wordEls.forEach(function(x){
+
+    document.querySelectorAll(".word").forEach(function(x){
       x.classList.toggle("sel", x.textContent.replace(/[^A-Za-z]/g,"").toLowerCase() === selectedWord);
     });
+
     speakWordAudio(clean, 0.95);
-    await lookupAndDisplay(clean);
+    await lookupAndDisplay(clean, raw);
   }
 
-  async function lookupAndDisplay(word){
+  async function lookupAndDisplay(word, displayWord){
+    var shownWord = displayWord || word;
     $("dictControls").style.display = "flex";
     $("dictWord").textContent = word;
     $("dictPhonetic").textContent = "검색 중...";
     $("dictMeaning").textContent = "뜻을 불러오는 중...";
     $("dictEnDef").textContent = "";
 
-    activeWordObj = { word: word, meaning: "", phonetic: "", def: "" };
-
     var localMatch = findInGlossary(word);
     var koMeaning = localMatch ? localMatch.meaning : "";
+
+    updateFsWordBadge(shownWord, koMeaning || "뜻 찾는 중...");
+
+    activeWordObj = { word: word, meaning: "", phonetic: "", def: "" };
 
     var p1 = fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
       .then(function(r){ return r.json(); })
@@ -1007,6 +1531,10 @@
     $("dictPhonetic").textContent = activeWordObj.phonetic ? "[" + activeWordObj.phonetic + "]" : "";
     $("dictMeaning").textContent = activeWordObj.meaning;
     $("dictEnDef").textContent = activeWordObj.def ? "영영 정의: " + activeWordObj.def : "";
+
+    if(selectedWord === word){
+      updateFsWordBadge(shownWord, activeWordObj.meaning);
+    }
     updateBookmarkBtn();
   }
 
@@ -1047,7 +1575,6 @@
     });
   }
 
-  // 단어 보관함 전체 삭제
   $("clearVocabBtn").addEventListener("click", function(){
     if(!vocabBook.length) return;
     if(confirm("보관함의 모든 단어를 삭제하시겠습니까?")){
@@ -1153,15 +1680,17 @@
   }
 
   /* 폰트 & 가독성 조절 */
-  $("fontSelect").addEventListener("change", function(){ $("sentence").style.fontFamily = this.value; });
+  $("fontSelect").addEventListener("change", function(){
+    if($("sentence")) $("sentence").style.fontFamily = this.value;
+  });
   $("fontSizeRange").addEventListener("input", function(){
-    if(!document.body.classList.contains("is-fullscreen")){
+    if(!document.body.classList.contains("is-fullscreen") && $("sentence")){
       $("sentence").style.fontSize = this.value + "px";
     }
     $("fontSizeVal").textContent = this.value + "px";
   });
   $("lineHeightRange").addEventListener("input", function(){
-    $("sentence").style.lineHeight = this.value;
+    if($("sentence")) $("sentence").style.lineHeight = this.value;
     $("lineHeightVal").textContent = this.value;
   });
 
@@ -1185,7 +1714,7 @@
     $("glossIn").value = p.gloss;
     sentences = parseText(p.text);
     glossary = parseGloss(p.gloss);
-    idx = 0; selectedWord = "";
+    idx = 0; selectedWord = ""; picked = null;
     currentSentenceRepeatCount = 1;
     stopSpeech();
     renderStage();
@@ -1203,7 +1732,6 @@
     alert("새 지문이 추가되었습니다.");
   });
 
-  // 현재 지문(프리셋) 삭제 기능
   $("deletePreset").addEventListener("click", function(){
     if(presets.length <= 1){
       alert("지문이 1개만 남아있을 때는 삭제할 수 없습니다. 대신 내용을 직접 수정하거나 새 지문을 추가해 주세요.");
@@ -1226,10 +1754,10 @@
     else { if(!sentences.length) return; playing = true; updatePlay(); currentSentenceRepeatCount = 1; speakSentence(); }
   }
   function prevSentence(){
-    if(idx > 0){ idx--; currentSentenceRepeatCount = 1; renderStage(); if(playing) speakSentence(); else stopSpeech(); }
+    if(idx > 0){ idx--; currentSentenceRepeatCount = 1; picked = null; selectedWord = ""; renderStage(); if(playing) speakSentence(); else stopSpeech(); }
   }
   function nextSentence(){
-    if(idx < sentences.length - 1){ idx++; currentSentenceRepeatCount = 1; renderStage(); if(playing) speakSentence(); else stopSpeech(); }
+    if(idx < sentences.length - 1){ idx++; currentSentenceRepeatCount = 1; picked = null; selectedWord = ""; renderStage(); if(playing) speakSentence(); else stopSpeech(); }
   }
 
   $("play").addEventListener("click", togglePlay);
@@ -1243,12 +1771,14 @@
   $("rate").addEventListener("change", function(){ if(playing) speakSentence(); });
   $("voice").addEventListener("change", function(){ if(playing) speakSentence(); });
 
-  document.querySelectorAll(".seg button").forEach(function(b){
+  document.querySelectorAll(".seg button[data-mode]").forEach(function(b){
     b.addEventListener("click", function(){
-      mode = b.dataset.mode;
-      document.querySelectorAll(".seg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      clearHL(); renderStage();
+      setMode(b.dataset.mode);
     });
+  });
+
+  $("fsModeToggle").addEventListener("click", function(){
+    setMode(mode === "both" ? "en" : "both");
   });
 
   $("tabListBtn").addEventListener("click", function(){
@@ -1261,19 +1791,13 @@
     renderVocab();
   });
 
-  $("themeBtn").addEventListener("click", function(){
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    if(isDark){ document.documentElement.removeAttribute("data-theme"); }
-    else { document.documentElement.setAttribute("data-theme", "dark"); }
-  });
-
   $("apply").addEventListener("click", function(){
     presets[currentPresetIdx].text = $("textIn").value;
     presets[currentPresetIdx].gloss = $("glossIn").value;
     save("ra.presets", presets);
     sentences = parseText($("textIn").value);
     glossary = parseGloss($("glossIn").value);
-    idx = 0; currentSentenceRepeatCount = 1; renderStage();
+    idx = 0; currentSentenceRepeatCount = 1; picked = null; selectedWord = ""; renderStage();
     alert("변경사항이 저장되었습니다.");
   });
 
@@ -1290,23 +1814,34 @@
   }
 
   function enterFullscreenMode(){
+    prevModeBeforeFs = mode;
     document.body.classList.add("is-fullscreen");
+    applyFsLayoutClasses();
+    if(mode === "en" && sentences.some(function(s){ return !!s.ko; })){
+      setMode("both");
+    } else {
+      if($("fsModeToggle")) $("fsModeToggle").textContent = mode === "both" ? "한글 숨기기" : "한글 켜기";
+      renderStage();
+    }
     try {
       var docEl = document.documentElement;
       var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
       if(req && !isNativeFull()) req.call(docEl);
     } catch(e){}
-    renderStage();
   }
 
   function exitFullscreenMode(){
-    document.body.classList.remove("is-fullscreen");
+    document.body.classList.remove("is-fullscreen", "fs-card", "fs-all");
     try {
       var exit = document.exitFullscreen || document.webkitExitFullscreen;
       if(exit && isNativeFull()) exit.call(document);
     } catch(e){}
-    $("sentence").style.fontSize = $("fontSizeRange").value + "px";
-    renderStage();
+    if(prevModeBeforeFs && prevModeBeforeFs !== mode){
+      setMode(prevModeBeforeFs);
+    } else {
+      renderStage();
+    }
+    prevModeBeforeFs = null;
   }
 
   $("fs").addEventListener("click", function(){
@@ -1346,6 +1881,7 @@
   });
 
   // 초기화 실행
+  applyTheme(currentTheme);
   refreshPresetSelect();
   loadPreset(currentPresetIdx);
   renderVocab();
