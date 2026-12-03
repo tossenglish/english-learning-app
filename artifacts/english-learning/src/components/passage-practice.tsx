@@ -1348,9 +1348,9 @@ export default function PassagePractice({
         )}
       </section>}
 
-      <section className={`rise-in stagger-1 grid gap-6 ${isWordMaterial ? 'lg:grid-cols-1' : 'lg:grid-cols-[minmax(230px,.48fr)_minmax(0,1.52fr)]'}`}>
+      <section className="rise-in stagger-1 grid grid-cols-1 gap-6">
         {!isWordMaterial && <section
-          className="lg:col-span-2 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.9)] p-5 shadow-[var(--shadow-sm)] sm:p-6"
+          className="rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.9)] p-5 shadow-[var(--shadow-sm)] sm:p-6"
           data-testid="section-full-passage-player"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -1406,7 +1406,7 @@ export default function PassagePractice({
           </div>
         </section>}
 
-        {!isWordMaterial && <aside className="min-w-0 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-5" data-testid="section-todays-passage">
+        {!isWordMaterial && <aside className="hidden min-w-0 rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card)/.75)] p-5" data-testid="section-todays-passage">
           <button
             type="button"
             onClick={() => setTodayPassageCollapsed((collapsed) => !collapsed)}
