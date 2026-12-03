@@ -9,6 +9,7 @@ import readingComprehensionRouter from "./reading-comprehension";
 import attendanceRouter from "./attendance";
 import wordsRouter from "./words";
 import quizRouter from "./quiz";
+import classroomContentRouter from "./classroom-content";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(readingComprehensionRouter);
 router.use(attendanceRouter);
 router.use(wordsRouter);
 router.use(quizRouter);
+router.use(classroomContentRouter);
 
 export default router;

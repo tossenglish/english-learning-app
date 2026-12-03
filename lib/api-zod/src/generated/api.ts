@@ -9,6 +9,68 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary 공용 독해연습 콘텐츠 조회
+ */
+export const getClassroomContentResponsePresetsItemTitleMax = 200;
+
+export const getClassroomContentResponsePresetsItemTextMax = 30000;
+
+export const getClassroomContentResponsePresetsItemGlossMax = 10000;
+
+
+
+export const GetClassroomContentResponse = zod.object({
+  "id": zod.number().int(),
+  "presets": zod.array(zod.object({
+  "title": zod.string().min(1).max(getClassroomContentResponsePresetsItemTitleMax),
+  "text": zod.string().max(getClassroomContentResponsePresetsItemTextMax),
+  "gloss": zod.string().max(getClassroomContentResponsePresetsItemGlossMax)
+})),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary 관리자용 공용 독해연습 콘텐츠 저장
+ */
+export const saveClassroomContentBodyPresetsItemTitleMax = 200;
+
+export const saveClassroomContentBodyPresetsItemTextMax = 30000;
+
+export const saveClassroomContentBodyPresetsItemGlossMax = 10000;
+
+export const saveClassroomContentBodyPresetsMax = 100;
+
+
+
+export const SaveClassroomContentBody = zod.object({
+  "presets": zod.array(zod.object({
+  "title": zod.string().min(1).max(saveClassroomContentBodyPresetsItemTitleMax),
+  "text": zod.string().max(saveClassroomContentBodyPresetsItemTextMax),
+  "gloss": zod.string().max(saveClassroomContentBodyPresetsItemGlossMax)
+})).min(1).max(saveClassroomContentBodyPresetsMax)
+})
+
+export const saveClassroomContentResponsePresetsItemTitleMax = 200;
+
+export const saveClassroomContentResponsePresetsItemTextMax = 30000;
+
+export const saveClassroomContentResponsePresetsItemGlossMax = 10000;
+
+
+
+export const SaveClassroomContentResponse = zod.object({
+  "id": zod.number().int(),
+  "presets": zod.array(zod.object({
+  "title": zod.string().min(1).max(saveClassroomContentResponsePresetsItemTitleMax),
+  "text": zod.string().max(saveClassroomContentResponsePresetsItemTextMax),
+  "gloss": zod.string().max(saveClassroomContentResponsePresetsItemGlossMax)
+})),
+  "updatedAt": zod.coerce.date().nullable()
+})
+
+
+/**
  * @summary 저장된 읽기 이해 지문 조회
  */
 export const ListReadingPassagesQueryParams = zod.object({

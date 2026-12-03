@@ -705,7 +705,7 @@
       </aside>
     </div>
 
-    <details class="editor" id="editor">
+    <details class="editor" id="editor" hidden>
       <summary>📝 지문 및 단어장 직접 편집 / 새 프리셋 등록 / 자료 삭제</summary>
       <div class="ed">
         <div>
@@ -786,7 +786,12 @@
   ];
 
   var $ = function(id){ return document.getElementById(id); };
-  function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function save(k,v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+    if(k === "ra.presets" && window.parent !== window){
+      window.parent.postMessage({ type: "classroom:save", presets: v }, window.location.origin);
+    }
+  }
   function load(k){ try{ var d=localStorage.getItem(k); return d ? JSON.parse(d) : null; }catch(e){ return null; } }
 
   var sentences = [], glossary = {}, vocabBook = load("ra.vocab") || [];
@@ -804,6 +809,31 @@
   var tts = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
   var draggedTextToSpeak = "";
   var picked = null;
+
+  window.addEventListener("message", function(event){
+    if(event.source !== window.parent || event.origin !== window.location.origin) return;
+    var data = event.data || {};
+    if(data.type === "classroom:init-request"){
+      window.parent.postMessage({ type: "classroom:ready", presets: presets }, window.location.origin);
+      return;
+    }
+    if(data.type === "classroom:content"){
+      $("editor").hidden = !data.canManage;
+      if(Array.isArray(data.presets) && data.presets.length){
+        var currentTitle = presets[currentPresetIdx] && presets[currentPresetIdx].title;
+        presets = data.presets;
+        var sharedIndex = presets.findIndex(function(p){ return p.title === currentTitle; });
+        currentPresetIdx = sharedIndex >= 0 ? sharedIndex : 0;
+        try{ localStorage.setItem("ra.presets", JSON.stringify(presets)); }catch(e){}
+        refreshPresetSelect();
+        loadPreset(currentPresetIdx);
+      }
+      return;
+    }
+    if(data.type === "classroom:save-result" && !data.ok){
+      alert("공용 서버에 저장하지 못했습니다. 화면 위의 안내를 확인하고 다시 시도해 주세요.");
+    }
+  });
 
   /* 5가지 테마 적용 */
   function applyTheme(themeName){
@@ -1886,6 +1916,7 @@
   loadPreset(currentPresetIdx);
   renderVocab();
   $("chunkToggleBtn").classList.add("active-tool");
+  window.parent.postMessage({ type: "classroom:ready", presets: presets }, window.location.origin);
 })();
 </script>
 </body>

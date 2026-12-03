@@ -26,6 +26,7 @@ export * from "./member-courses";
 export * from "./member-classes";
 export * from "./home-video-settings";
 export * from "./reading-passages";
+export * from "./classroom-content";
 export * from "./member-contacts";
 export * from "./attendance-records";
 export * from "./assignment-notifications";

@@ -5,6 +5,33 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ClassroomPreset {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 30000 */
+  text: string;
+  /** @maxLength 10000 */
+  gloss: string;
+}
+
+export interface ClassroomContentInput {
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  presets: ClassroomPreset[];
+}
+
+export interface ClassroomContent {
+  id: number;
+  presets: ClassroomPreset[];
+  /** @nullable */
+  updatedAt: string | null;
+}
+
 export type ReadingQuestionType = typeof ReadingQuestionType[keyof typeof ReadingQuestionType];
 
 
