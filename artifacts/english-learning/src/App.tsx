@@ -17,7 +17,6 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
-  BookOpenCheck,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -38,7 +37,6 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import PassagePractice, { type PassageEvaluation } from '@/components/passage-practice';
-import ClassroomLessonPage from '@/components/classroom-lesson-page';
 import QuizAdmin from '@/components/quiz-admin';
 import QuizPractice from '@/components/quiz-practice';
 import AdminUpload from '@/components/admin-upload';
@@ -454,7 +452,6 @@ function Sidebar({ location }: { location: string }) {
         <nav className="space-y-1.5">
           <NavItem href="/dashboard" label="오늘의 과제" icon={HomeIcon} active={location === "/dashboard"} />
             <NavItem href="/phonics" label="파닉스" icon={BookOpenIcon} active={location === "/phonics"} />
-          <NavItem href="/reading" label="독해연습" icon={BookOpenCheck} active={location === '/reading'} />
           <NavItem href="/quiz" label="문제풀이" icon={ClipboardList} active={location === '/quiz'} />
           <NavItem href="/words" label="단어 연습장" icon={WordsIcon} active={location === '/words'} />
           <NavItem href="/vocabulary" label="단어장" icon={Layers3} active={location === '/vocabulary'} />
@@ -482,7 +479,6 @@ function MobileNav({ location }: { location: string }) {
     <nav className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/.94)] px-2 py-2 shadow-[0_12px_32px_rgba(49,42,29,.15)] backdrop-blur-md md:hidden">
       {[
         { href: '/dashboard', label: '오늘', icon: HomeIcon },
-        { href: '/reading', label: '독해연습', icon: BookOpenCheck },
         { href: '/quiz', label: '퀴즈', icon: ClipboardList },
         { href: '/words', label: '단어', icon: WordsIcon },
         { href: '/vocabulary', label: '단어장', icon: Layers3 },
@@ -785,8 +781,8 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
     <Route path="/dashboard"><Home level={level} onLevelChange={onLevelChange} onStart={onStart} isAdmin={isAdmin} /></Route>
     <Route path="/learn"><Learn level={level} onLevelChange={onLevelChange} cardFlipped={cardFlipped} setCardFlipped={setCardFlipped} quizAnswer={quizAnswer} setQuizAnswer={setQuizAnswer} learned={learned} onMarkLearned={onMarkLearned} listening={listening} onListen={onListen} content={quizContent} quizPosition={quizPosition} quizTotal={quizTotal} hasNextWord={hasNextQuizWord} onNextWord={onNextQuizWord} /></Route>
     <Route path="/passage"><PassagePractice onProgressChange={onPassageProgress} /></Route>
-    <Route path="/reading"><ClassroomLessonPage /></Route>
-    <Route path="/classroom"><Redirect to="/reading" /></Route>
+    <Route path="/reading"><Redirect to="/dashboard" /></Route>
+    <Route path="/classroom"><Redirect to="/dashboard" /></Route>
     <Route path="/words"><WordPracticePage /></Route>
     <Route path="/vocabulary"><Vocabulary learned={learned} onRemove={onRemove} content={content} /></Route>
     <Route path="/progress"><Progress learned={learned} /></Route>
