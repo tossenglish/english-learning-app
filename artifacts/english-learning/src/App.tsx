@@ -794,6 +794,13 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
         <iframe src="/phonics.html" title="파닉스" className="w-full flex-1 border-0 min-h-[850px]" />
       </div>
     </Route>
+        <Route path="/books">
+      <iframe
+        src={`${import.meta.env.BASE_URL}toss-books.html`}
+        title="TOSS BOOKS"
+        className="h-[80vh] min-h-[560px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
+      />
+    </Route>
     <Route component={NotFound} />
   </Switch>;
 }
