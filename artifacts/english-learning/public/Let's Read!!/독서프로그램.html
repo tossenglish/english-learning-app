@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>독서 프로그램</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --navy:#0f1730; --navy-2:#18223f; --line:#2a3766; --accent:#8a9cff;
+    --soft:#9aa6d6; --white:#eef1ff;
+    --paper:#fbf6ea; --paper-edge:#e9dfc6; --text:#2b2418; --muted:#9a8e74;
+    --fs:20px;
+    --reader-font:'Lora','Gowun Batang',serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--navy);color:var(--white);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,select{font:inherit;cursor:pointer}
+  .view{display:none;min-height:100%}
+  .view.active{display:flex;flex-direction:column}
+
+  /* ---------- 책장 ---------- */
+  .lib{max-width:1000px;margin:0 auto;padding:44px 20px;width:100%}
+  .lib-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .lib h1{font-family:'Gowun Batang',serif;font-size:32px;margin:0 0 6px;color:#fff}
+  .lib .lead{margin:0;color:var(--soft)}
+
+  /* 책장(카테고리) 탭 바 */
+  .shelf-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .tab-btn{background:var(--navy-2);border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:7px 14px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+  .tab-btn:hover{border-color:var(--accent);color:#fff}
+  .tab-btn.active{background:var(--accent);border-color:var(--accent);color:#0d1430;font-weight:700}
+  .tab-cnt{font-size:11.5px;opacity:.8;background:rgba(0,0,0,.18);padding:1px 6px;border-radius:99px}
+  .tab-btn.active .tab-cnt{background:rgba(13,20,48,.16)}
+  .tab-add{background:transparent;border:1px dashed var(--accent);color:var(--accent);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:500}
+  .tab-add:hover{background:rgba(138,156,255,.14)}
+
+  .shelf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;min-height:32px}
+  .shelf-current{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+  .shelf-actions{display:flex;gap:6px}
+  .mini-btn{background:var(--navy-2);border:1px solid var(--line);color:var(--soft);border-radius:8px;padding:5px 10px;font-size:12px}
+  .mini-btn:hover{border-color:var(--accent);color:#fff}
+  .mini-btn.danger:hover{border-color:#e05252;background:#e05252;color:#fff}
+
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}
+  .card{position:relative;background:var(--navy-2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:inherit;display:flex;flex-direction:column;gap:12px;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .cover{aspect-ratio:3/4;border-radius:3px 8px 8px 3px;display:flex;align-items:center;justify-content:center;padding:16px 14px 16px 22px;
+    background:linear-gradient(90deg,rgba(0,0,0,.28) 0 7px,rgba(255,255,255,.10) 7px 9px,transparent 9px),var(--c);
+    box-shadow:0 10px 20px rgba(0,0,0,.35);position:relative}
+  .cover-badge{position:absolute;bottom:8px;right:8px;background:rgba(15,23,48,.78);color:#eef1ff;font-size:10.5px;padding:2px 7px;border-radius:6px;max-width:82%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px)}
+  .cover-title{font-family:'Lora','Gowun Batang',serif;font-size:17px;color:#fff6df;text-align:center;line-height:1.35;
+    border-top:1px solid rgba(255,246,223,.55);border-bottom:1px solid rgba(255,246,223,.55);padding:10px 0;word-break:keep-all}
+  .add-cover{background:transparent;border:2px dashed var(--line);font-size:38px;color:var(--soft);box-shadow:none;padding:0}
+  .meta{display:flex;flex-direction:column;gap:3px}
+  .meta strong{font-size:15px;word-break:keep-all}
+  .sub{font-size:13px;color:var(--soft)}
+  .prog{font-size:12px;color:var(--accent)}
+
+  /* 카드 우측 상단 관리 버튼 (책장 이동 / 삭제) */
+  .card-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+  .tool-icon{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(15,23,48,.88);color:var(--soft);font-size:12px;display:flex;align-items:center;justify-content:center;padding:0}
+  .tool-icon:hover{border-color:var(--accent);background:var(--accent);color:#0d1430}
+  .tool-icon.del:hover{background:#e05252;border-color:#e05252;color:#fff}
+
+  /* 책장 이동 모달 */
+  .modal-bg{position:fixed;inset:0;background:rgba(7,11,24,.72);backdrop-filter:blur(4px);z-index:1200;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal-box{background:var(--navy-2);border:1px solid var(--accent);border-radius:16px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+  .modal-box h3{margin:0;font-size:18px;font-family:'Gowun Batang',serif}
+  .modal-sub{margin:-8px 0 0;font-size:13px;color:var(--soft)}
+  .shelf-pick-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto}
+  .shelf-pick-item{background:var(--navy);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;display:flex;align-items:center;justify-content:space-between}
+  .shelf-pick-item:hover{border-color:var(--accent)}
+  .shelf-pick-item.current{border-color:var(--accent);background:rgba(138,156,255,.15);font-weight:700}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px}
+
+  /* ---------- 직접 넣기 / PDF 업로드 ---------- */
+  .paste-wrap{max-width:760px;margin:0 auto;padding:32px 20px;width:100%;display:flex;flex-direction:column;gap:14px}
+  .paste-wrap h2{font-family:'Gowun Batang',serif;font-size:26px;margin:6px 0 0}
+  .tip-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tip{font-size:13px;color:var(--soft);margin:0}
+  .pdf-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--navy-2);border:1px dashed var(--accent);border-radius:10px;padding:14px}
+  .pdf-status{font-size:13px;color:var(--soft)}
+  .row-fields{display:flex;gap:10px}
+  .row-fields input,.row-fields select{flex:1}
+  input,textarea,select.field-select{background:var(--navy-2);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;width:100%}
+  input:focus,textarea:focus,select.field-select:focus{outline:none;border-color:var(--accent)}
+  textarea{min-height:40vh;resize:vertical;line-height:1.7}
+  .primary{background:var(--accent);color:#0d1430;border:0;border-radius:10px;padding:13px;font-weight:700;font-size:15px}
+  .primary:disabled{opacity:.4;cursor:default}
+
+  /* ---------- 공통 버튼 & 폰트 선택 ---------- */
+  .btn{background:var(--navy-2);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:8px 13px;font-size:14px;white-space:nowrap}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.on{background:var(--accent);color:#0d1430;border-color:var(--accent)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .back{align-self:flex-start}
+  .font-select{background:var(--navy-2);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:7px 10px;font-size:13px;outline:none}
+  .font-select:hover,.font-select:focus{border-color:var(--accent)}
+
+  /* ---------- 리더 ---------- */
+  #reader{height:100vh;height:100dvh}
+  .r-top,.r-bottom{display:flex;align-items:center;gap:12px;padding:12px 20px;max-width:1140px;width:100%;margin:0 auto}
+  .r-title{flex:1;min-width:0;text-align:center}
+  .r-title strong{display:block;font-family:'Gowun Batang',serif;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-title span{font-size:12px;color:var(--soft)}
+  .r-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .progress{flex:1;display:flex;align-items:center;gap:12px}
+  .bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  #pageInfo{font-size:13px;color:var(--soft);min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+  .hint{text-align:center;font-size:12px;color:#6f7bb0;margin:0 0 12px;padding:0 16px}
+
+  .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 20px;touch-action:pan-y}
+  .book{position:relative;display:flex;width:100%;max-width:1100px;height:100%;max-height:780px;perspective:2200px;
+    filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+  .page{flex:1;min-width:0;position:relative;color:var(--text);padding:52px 56px 40px;display:flex;flex-direction:column;
+    background:var(--paper);box-shadow:inset 0 0 0 1px var(--paper-edge);cursor:pointer}
+  .page.left{border-radius:10px 2px 2px 10px;background:linear-gradient(to left,rgba(60,40,10,.14),rgba(60,40,10,0) 46px),var(--paper)}
+  .page.right{border-radius:2px 10px 10px 2px;background:linear-gradient(to right,rgba(60,40,10,.16),rgba(60,40,10,0) 46px),var(--paper)}
+  .book.single .page.right{display:none}
+  .book.single .page.left{border-radius:10px;background:var(--paper)}
+  .page.turning{pointer-events:none;backface-visibility:hidden;will-change:transform}
+
+  .page-text{flex:1;overflow:hidden;font-family:var(--reader-font);font-size:var(--fs);line-height:1.85;
+    text-align:left;word-spacing:normal;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:break-word}
+  .page-text p{margin:0;text-indent:1.2em}
+  .page-text p + p{margin-top:.6em}
+  .page-text p.cont,.page-text h3 + p{text-indent:0}
+  .page-text h3{font-family:var(--reader-font);font-size:calc(var(--fs) * 1.25);font-weight:700;text-align:center;
+    margin:0 0 .9em;line-height:1.4;color:#3d311d}
+  .page-text * + h3{margin-top:1.1em}
+  .folio{text-align:center;font-size:13px;color:var(--muted);padding-top:12px;font-family:'Lora',serif;height:30px}
+  .measure{position:absolute;left:-10000px;top:0;visibility:hidden}
+
+  /* 단어 & 문장 하이라이트 */
+  .w{border-radius:4px;cursor:pointer;transition:background .15s,box-shadow .15s;padding:1px 0}
+  .w:hover{background:rgba(138,156,255,.25)}
+  .w.sent{
+    background:rgba(138,156,255,.18);
+    box-shadow:0 2px 0 rgba(138,156,255,.45);
+  }
+  .w.say{
+    background:rgba(138,156,255,.55);
+    box-shadow:0 0 0 2px rgba(138,156,255,.4);
+    color:#141b38;
+  }
+  .empty-note{color:var(--muted);text-align:center;margin-top:30%;font-family:'Noto Sans KR',sans-serif;font-size:15px}
+
+  /* ---------- 영한사전 팝업 ---------- */
+  .dict-pop{
+    position:fixed;
+    z-index:1000;
+    width:320px;
+    max-width:calc(100vw - 24px);
+    background:rgba(24,34,63,.97);
+    backdrop-filter:blur(10px);
+    border:1px solid var(--accent);
+    border-radius:14px;
+    padding:15px 16px;
+    color:var(--white);
+    box-shadow:0 16px 36px rgba(0,0,0,.55);
+    display:none;
+    flex-direction:column;
+    gap:10px;
+    animation:popIn .16s ease-out;
+  }
+  .dict-pop.open{display:flex}
+  @keyframes popIn{
+    from{opacity:0;transform:translateY(6px) scale(.97)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  .dict-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .dict-word-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+  .dict-word{font-family:'Lora','Gowun Batang',serif;font-size:20px;font-weight:700;color:#fff;word-break:break-word}
+  .dict-phon{font-size:13px;color:var(--soft);font-family:sans-serif}
+  .dict-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .dict-icon-btn{background:var(--navy);border:1px solid var(--line);color:var(--white);border-radius:8px;padding:4px 9px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+  .dict-icon-btn:hover{border-color:var(--accent);background:#223059}
+  .dict-close{background:transparent;border:0;color:var(--soft);font-size:18px;line-height:1;padding:2px 6px}
+  .dict-close:hover{color:#fff}
+  .dict-body{font-size:14px;line-height:1.55;max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .dict-body::-webkit-scrollbar{width:5px}
+  .dict-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .dict-loading{color:var(--soft);font-size:13px;padding:8px 0;text-align:center}
+  .dict-main-ko{font-size:16px;font-weight:700;color:#ffe69c;background:rgba(255,230,156,.08);padding:7px 10px;border-radius:8px;border-left:3px solid #ffe69c}
+  .dict-entry{display:flex;flex-direction:column;gap:3px}
+  .dict-pos{display:inline-block;align-self:flex-start;font-size:11px;font-weight:700;color:#0d1430;background:var(--accent);padding:1px 7px;border-radius:99px}
+  .dict-def{margin:0;color:var(--white);font-size:13.5px}
+  .dict-en{margin:0;color:var(--soft);font-size:12px}
+  .dict-ex{margin:2px 0 0;padding-left:8px;border-left:2px solid var(--line);color:#b9c4eb;font-size:12px;font-style:italic}
+  .dict-foot{display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+  .dict-link{flex:1;text-align:center;text-decoration:none;font-size:12px;color:var(--soft);background:var(--navy);border:1px solid var(--line);border-radius:8px;padding:6px 8px;transition:all .15s}
+  .dict-link:hover{color:#fff;border-color:var(--accent)}
+
+  @media (max-width:640px){
+    .r-top{flex-wrap:wrap;padding:10px 14px}
+    .r-title{order:3;flex-basis:100%}
+    .r-tools{margin-left:auto}
+    .r-bottom{padding:10px 14px}
+    .btn{padding:7px 10px;font-size:12px}
+    .font-select{padding:6px 8px;font-size:12px}
+    .stage{padding:6px 12px}
+    .page{padding:30px 24px 24px}
+    .hint{display:none}
+    .lib h1{font-size:26px}
+    .shelf{grid-template-columns:repeat(2,1fr);gap:14px}
+    .row-fields{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){ .card,.bar span,.dict-pop{transition:none;animation:none} }
+</style>
+</head>
+<body>
+
+<!-- 책장 -->
+<section id="library" class="view active">
+  <div class="lib">
+    <div class="lib-head">
+      <div>
+        <h1>독서 프로그램</h1>
+        <p class="lead">책장을 만들어 책을 분류하고 읽어보세요</p>
+      </div>
+    </div>
+
+    <!-- 책장 폴더 탭 -->
+    <div class="shelf-tabs" id="shelfTabs"></div>
+
+    <!-- 현재 선택된 책장 정보 & 관리 버튼 -->
+    <div class="shelf-bar">
+      <div class="shelf-current" id="shelfCurrentName"></div>
+      <div class="shelf-actions" id="shelfActions"></div>
+    </div>
+
+    <div class="shelf" id="shelf"></div>
+  </div>
+</section>
+
+<!-- 직접 글 넣기 / PDF 추가 -->
+<section id="paste" class="view">
+  <div class="paste-wrap">
+    <button class="btn back" data-go="library">← 책장으로</button>
+    <h2>새 책 추가하기</h2>
+    <div class="pdf-box">
+      <input type="file" id="pdfFile" accept="application/pdf" hidden>
+      <button type="button" class="btn on" id="pdfBtn">📄 PDF 파일 불러오기</button>
+      <span class="pdf-status" id="pdfStatus">PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.</span>
+    </div>
+    <div class="tip-row">
+      <p class="tip">줄을 바꾸면 새 문단이 돼요. 줄 맨 앞에 <b># </b>을 붙이면 장 제목으로 보여요.</p>
+      <button type="button" class="btn" id="cleanTextBtn">✨ 띄어쓰기·줄바꿈 정리</button>
+    </div>
+    <div class="row-fields">
+      <input id="pTitle" placeholder="책 제목">
+      <input id="pAuthor" placeholder="지은이 / 출처 (선택)">
+      <select id="pShelf" class="field-select" title="저장할 책장 선택"></select>
+    </div>
+    <textarea id="pText" placeholder="PDF를 불러오거나 읽을 글을 직접 붙여넣으세요."></textarea>
+    <button id="pStart" class="primary" disabled>책장에 저장하고 바로 읽기</button>
+  </div>
+</section>
+
+<!-- 리더 -->
+<section id="reader" class="view">
+  <div class="r-top">
+    <button class="btn" id="rBack">← 책장</button>
+    <div class="r-title"><strong id="rTitle"></strong><span id="rSub"></span></div>
+    <div class="r-tools">
+      <select id="fontSelect" class="font-select" title="글씨체 선택">
+        <option value="'Lora', 'Gowun Batang', serif">명조 (기본)</option>
+        <option value="'Noto Sans KR', sans-serif">고딕 (깔끔)</option>
+        <option value="'Noto Serif KR', serif">산뜻명조</option>
+        <option value="'Gowun Dodum', sans-serif">고운돋움</option>
+        <option value="'Merriweather', 'Gowun Batang', serif">영문클래식</option>
+      </select>
+      <button class="btn" id="fsDown" title="글자 작게">가−</button>
+      <button class="btn" id="fsUp" title="글자 크게">가+</button>
+      <button class="btn" id="listen">🔊 읽어주기</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="book" id="book">
+      <div class="page left" id="pageL"><div class="page-text"></div><div class="folio"></div></div>
+      <div class="page right" id="pageR"><div class="page-text"></div><div class="folio"></div></div>
+      <div class="page-text measure" id="measure"></div>
+    </div>
+  </div>
+  <div class="r-bottom">
+    <button class="btn" id="prev">‹ 이전</button>
+    <div class="progress"><div class="bar"><span id="bar"></span></div><span id="pageInfo"></span></div>
+    <button class="btn" id="next">다음 ›</button>
+  </div>
+  <p class="hint">좌우 페이지 여백을 클릭하거나 ← → 키로 넘길 수 있어요 · 단어를 누르면 발음과 영한사전이 열려요</p>
+</section>
+
+<!-- 책장 이동 모달 -->
+<div id="moveModal" class="modal-bg" role="dialog" aria-label="책장 이동">
+  <div class="modal-box">
+    <h3>책장 옮기기</h3>
+    <p class="modal-sub" id="moveBookTitle"></p>
+    <div class="shelf-pick-list" id="moveShelfList"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="moveCancelBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 영한사전 팝업 -->
+<div id="dictPop" class="dict-pop" role="dialog" aria-label="영한사전">
+  <div class="dict-head">
+    <div class="dict-word-wrap">
+      <span class="dict-word" id="dictWord"></span>
+      <span class="dict-phon" id="dictPhon"></span>
+    </div>
+    <div class="dict-actions">
+      <button type="button" class="dict-icon-btn" id="dictSpeakBtn" title="발음 다시 듣기">🔊 듣기</button>
+      <button type="button" class="dict-close" id="dictCloseBtn" title="닫기">×</button>
+    </div>
+  </div>
+  <div class="dict-body" id="dictBody"></div>
+  <div class="dict-foot" id="dictFoot"></div>
+</div>
+
+<script src="books.js"></script>
+<script>
+(() => {
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const $ = s => document.querySelector(s);
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+    set(k,v){
+      try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+      catch(e){ alert('브라우저 저장 공간이 부족해 저장하지 못했습니다.'); return false; }
+    }
+  };
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const book = $('#book'), L = $('#pageL'), R = $('#pageR'), M = $('#measure');
+  const DEFAULT_BOOKS = (Array.isArray(window.BOOKS) ? window.BOOKS : []).filter(b => b && b.text);
+  const getCustomBooks = () => store.get('reading-custom-books') || [];
+  const allBooks = () => [...DEFAULT_BOOKS, ...getCustomBooks()];
+
+  /* ---------- 책장(폴더) 상태 관리 ---------- */
+  // shelves: [{ id: 'shelf-1', name: '초등 리딩' }, ...]
+  // bookShelfMap: { [bookId]: shelfId }
+  const getShelves = () => store.get('reading-shelves') || [];
+  const setShelves = list => store.set('reading-shelves', list);
+  const getBookShelfMap = () => store.get('reading-book-shelves') || {};
+  const setBookShelfMap = map => store.set('reading-book-shelves', map);
+
+  let activeShelf = 'ALL'; // 'ALL' | 'UNASSIGNED' | shelfId
+
+  function getBookShelfId(b){
+    const map = getBookShelfMap();
+    const sid = map[b.id] || b.shelfId || '';
+    if (!sid) return '';
+    return getShelves().some(s => s.id === sid) ? sid : '';
+  }
+
+  function assignBookToShelf(bookId, shelfId){
+    const map = getBookShelfMap();
+    if (!shelfId) delete map[bookId];
+    else map[bookId] = shelfId;
+    setBookShelfMap(map);
+
+    // 커스텀 책 배열에도 함께 반영
+    const custom = getCustomBooks();
+    const idxBook = custom.findIndex(x => x.id === bookId);
+    if (idxBook !== -1) {
+      custom[idxBook].shelfId = shelfId || '';
+      store.set('reading-custom-books', custom);
+    }
+  }
+
+  function createShelf(){
+    const name = prompt('새 책장 이름을 입력하세요 (예: 초등 리딩, 중등 내신, 영문 원서)');
+    if (!name || !name.trim()) return null;
+    const trimmed = name.trim();
+    const shelves = getShelves();
+    if (shelves.some(s => s.name === trimmed)) {
+      alert('이미 같은 이름의 책장이 있습니다.');
+      return null;
+    }
+    const newShelf = { id: 'shelf-' + Date.now(), name: trimmed };
+    shelves.push(newShelf);
+    setShelves(shelves);
+    activeShelf = newShelf.id;
+    renderShelf();
+    return newShelf;
+  }
+
+  function renameCurrentShelf(){
+    const shelves = getShelves();
+    const target = shelves.find(s => s.id === activeShelf);
+    if (!target) return;
+    const nextName = prompt('새 책장 이름을 입력하세요:', target.name);
+    if (!nextName || !nextName.trim() || nextName.trim() === target.name) return;
+    target.name = nextName.trim();
+    setShelves(shelves);
+    renderShelf();
+  }
+
+  function deleteCurrentShelf(){
+    const shelves = getShelves();
+    const target = shelves.find(s => s.id === activeShelf);
+    if (!target) return;
+    if (!confirm(`'${target.name}' 책장을 삭제할까요?\n(책장 안에 있던 책들은 삭제되지 않고 '미분류'로 남습니다.)`)) return;
+
+    const nextShelves = shelves.filter(s => s.id !== activeShelf);
+    setShelves(nextShelves);
+
+    const map = getBookShelfMap();
+    Object.keys(map).forEach(bid => {
+      if (map[bid] === activeShelf) delete map[bid];
+    });
+    setBookShelfMap(map);
+
+    activeShelf = 'ALL';
+    renderShelf();
+  }
+
+  let cur = null, paras = [], offsets = [], pages = [], idx = 0, spread = false;
+  let fs = store.get('reading-fs') || (innerWidth < 640 ? 18 : 20);
+  let fontFamily = store.get('reading-font') || "'Lora', 'Gowun Batang', serif";
+
+  /* ---------- 화면 전환 ---------- */
+  function show(id){
+    closeDict();
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+    scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+  /* ---------- 텍스트 띄어쓰기·줄바꿈 정리 도구 ---------- */
+  function cleanSpacing(raw){
+    return raw
+      .replace(/\r/g, '')
+      .replace(/\s+([,.;:!?])/g, '$1')
+      .replace(/([(\[{“‘])\s+/g, '$1')
+      .replace(/\s+([)\]}”’])/g, '$1')
+      .replace(/([A-Za-z])-\s*\n\s*([A-Za-z])/g, '$1$2')
+      .replace(/\n{3,}/g, '\n\n')
+      .split('\n')
+      .map(line => line.replace(/[ \t]{2,}/g, ' ').trim())
+      .join('\n')
+      .trim();
+  }
+
+  /* ---------- 책장 이동 모달 ---------- */
+  const moveModal = $('#moveModal');
+  const moveBookTitle = $('#moveBookTitle');
+  const moveShelfList = $('#moveShelfList');
+  $('#moveCancelBtn').onclick = () => moveModal.classList.remove('open');
+  moveModal.addEventListener('click', e => {
+    if (e.target === moveModal) moveModal.classList.remove('open');
+  });
+
+  function openMoveModal(b){
+    const shelves = getShelves();
+    const curSid = getBookShelfId(b);
+    moveBookTitle.textContent = `「${b.title || '제목 없음'}」 책을 어느 책장에 넣을까요?`;
+    moveShelfList.innerHTML = '';
+
+    const options = [
+      { id: '', name: '📂 미분류 (책장 지정 안 함)' },
+      ...shelves.map(s => ({ id: s.id, name: `📚 ${s.name}` }))
+    ];
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shelf-pick-item' + (curSid === opt.id ? ' current' : '');
+      btn.innerHTML = `<span>${escapeHtml(opt.name)}</span><span>${curSid === opt.id ? '현재 위치 ✓' : '선택'}</span>`;
+      btn.onclick = () => {
+        assignBookToShelf(b.id, opt.id);
+        moveModal.classList.remove('open');
+        renderShelf();
+      };
+      moveShelfList.appendChild(btn);
+    });
+
+    const newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'shelf-pick-item';
+    newBtn.style.borderStyle = 'dashed';
+    newBtn.style.color = 'var(--accent)';
+    newBtn.innerHTML = '<span>＋ 새 책장 만들어서 바로 넣기</span><span>생성</span>';
+    newBtn.onclick = () => {
+      const created = createShelf();
+      if (created) {
+        assignBookToShelf(b.id, created.id);
+        moveModal.classList.remove('open');
+        renderShelf();
+      }
+    };
+    moveShelfList.appendChild(newBtn);
+
+    moveModal.classList.add('open');
+  }
+
+  /* ---------- 책장 렌더링 ---------- */
+  function coverColor(s){
+    let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360;
+    return `hsl(${h} 42% 36%)`;
+  }
+  function deleteCustomBook(id){
+    if (!confirm('이 책을 책장에서 삭제할까요?')) return;
+    const nextList = getCustomBooks().filter(b => b.id !== id);
+    store.set('reading-custom-books', nextList);
+    const prog = store.get('reading-progress') || {};
+    delete prog[id];
+    store.set('reading-progress', prog);
+    const map = getBookShelfMap();
+    delete map[id];
+    setBookShelfMap(map);
+    renderShelf();
+  }
+
+  function renderShelf(){
+    const books = allBooks();
+    const shelves = getShelves();
+    if (activeShelf !== 'ALL' && activeShelf !== 'UNASSIGNED' && !shelves.some(s => s.id === activeShelf)) {
+      activeShelf = 'ALL';
+    }
+
+    // 1. 상단 책장 탭 렌더링
+    const tabsEl = $('#shelfTabs');
+    tabsEl.innerHTML = '';
+
+    const unassignedCount = books.filter(b => !getBookShelfId(b)).length;
+    const tabItems = [
+      { id: 'ALL', label: '전체 책장', count: books.length },
+      ...shelves.map(s => ({
+        id: s.id,
+        label: s.name,
+        count: books.filter(b => getBookShelfId(b) === s.id).length
+      })),
+      ...(shelves.length > 0 ? [{ id: 'UNASSIGNED', label: '미분류', count: unassignedCount }] : [])
+    ];
+
+    tabItems.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn' + (activeShelf === t.id ? ' active' : '');
+      btn.innerHTML = `<span>${escapeHtml(t.label)}</span><span class="tab-cnt">${t.count}</span>`;
+      btn.onclick = () => { activeShelf = t.id; renderShelf(); };
+      tabsEl.appendChild(btn);
+    });
+
+    const addShelfBtn = document.createElement('button');
+    addShelfBtn.type = 'button';
+    addShelfBtn.className = 'tab-add';
+    addShelfBtn.textContent = '+ 새 책장';
+    addShelfBtn.onclick = createShelf;
+    tabsEl.appendChild(addShelfBtn);
+
+    // 2. 현재 선택된 책장 헤더 & 관리 버튼
+    const curNameEl = $('#shelfCurrentName');
+    const actionsEl = $('#shelfActions');
+    actionsEl.innerHTML = '';
+
+    if (activeShelf === 'ALL') {
+      curNameEl.textContent = `📚 전체 책 (${books.length}권)`;
+    } else if (activeShelf === 'UNASSIGNED') {
+      curNameEl.textContent = `📂 미분류 책 (${unassignedCount}권)`;
+    } else {
+      const sObj = shelves.find(s => s.id === activeShelf);
+      const cnt = books.filter(b => getBookShelfId(b) === activeShelf).length;
+      curNameEl.textContent = `📖 ${sObj ? sObj.name : ''} (${cnt}권)`;
+
+      const renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'mini-btn';
+      renameBtn.textContent = '✏️ 이름 수정';
+      renameBtn.onclick = renameCurrentShelf;
+
+      const delShelfBtn = document.createElement('button');
+      delShelfBtn.type = 'button';
+      delShelfBtn.className = 'mini-btn danger';
+      delShelfBtn.textContent = '🗑️ 책장 삭제';
+      delShelfBtn.onclick = deleteCurrentShelf;
+
+      actionsEl.appendChild(renameBtn);
+      actionsEl.appendChild(delShelfBtn);
+    }
+
+    // 3. 책 목록 필터링 및 카드 렌더링
+    const filteredBooks = books.filter(b => {
+      const sid = getBookShelfId(b);
+      if (activeShelf === 'ALL') return true;
+      if (activeShelf === 'UNASSIGNED') return !sid;
+      return sid === activeShelf;
+    });
+
+    const shelf = $('#shelf'); shelf.innerHTML = '';
+    const prog = store.get('reading-progress') || {};
+    const shelfNameById = Object.fromEntries(shelves.map(s => [s.id, s.name]));
+
+    filteredBooks.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'card';
+      btn.innerHTML = '<div class="cover"><span class="cover-title"></span></div><div class="meta"><strong></strong><span class="sub"></span><span class="prog"></span></div>';
+      const coverEl = btn.querySelector('.cover');
+      coverEl.style.setProperty('--c', coverColor(b.title || ''));
+      btn.querySelector('.cover-title').textContent = b.title || '제목 없음';
+      btn.querySelector('strong').textContent = b.title || '제목 없음';
+      btn.querySelector('.sub').textContent = [b.author, b.level].filter(Boolean).join(' · ');
+
+      // '전체 책장' 보기일 때 어느 책장에 꽂혀있는지 표지에 뱃지 표시
+      const sid = getBookShelfId(b);
+      if (activeShelf === 'ALL' && sid && shelfNameById[sid]) {
+        const badge = document.createElement('span');
+        badge.className = 'cover-badge';
+        badge.textContent = shelfNameById[sid];
+        coverEl.appendChild(badge);
+      }
+
+      const p = prog[b.id];
+      if (p) btn.querySelector('.prog').textContent = p.pct >= 0.999 ? '다 읽었어요 ✓' : `${Math.round(p.pct * 100)}% · 이어 읽기`;
+      btn.onclick = () => openBook(b);
+
+      // 우측 상단 관리 아이콘 (책장 이동 + 커스텀 책 삭제)
+      const tools = document.createElement('div');
+      tools.className = 'card-tools';
+
+      const moveBtn = document.createElement('span');
+      moveBtn.className = 'tool-icon';
+      moveBtn.title = '다른 책장으로 옮기기';
+      moveBtn.textContent = '📁';
+      moveBtn.onclick = e => { e.stopPropagation(); openMoveModal(b); };
+      tools.appendChild(moveBtn);
+
+      if (b.custom) {
+        const del = document.createElement('span');
+        del.className = 'tool-icon del';
+        del.title = '책 삭제';
+        del.textContent = '×';
+        del.onclick = e => { e.stopPropagation(); deleteCustomBook(b.id); };
+        tools.appendChild(del);
+      }
+      btn.appendChild(tools);
+      shelf.appendChild(btn);
+    });
+
+    // 새 책 추가 카드
+    const add = document.createElement('button');
+    add.className = 'card';
+    add.innerHTML = '<div class="cover add-cover">＋</div><div class="meta"><strong>새 책 추가 / PDF</strong><span class="sub">PDF 업로드 또는 글 붙여넣기</span></div>';
+    add.onclick = () => {
+      $('#pTitle').value = '';
+      $('#pAuthor').value = '';
+      $('#pText').value = '';
+      $('#pdfFile').value = '';
+      $('#pdfStatus').textContent = 'PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.';
+      populateShelfSelect();
+      syncPaste();
+      show('paste');
+    };
+    shelf.appendChild(add);
+  }
+
+  function populateShelfSelect(){
+    const sel = $('#pShelf');
+    const shelves = getShelves();
+    sel.innerHTML = '<option value="">책장 선택 (미분류)</option>' +
+      shelves.map(s => `<option value="${escapeHtml(s.id)}">📚 ${escapeHtml(s.name)}</option>`).join('');
+    if (activeShelf !== 'ALL' && activeShelf !== 'UNASSIGNED') {
+      sel.value = activeShelf;
+    }
+  }
+
+  /* ---------- 새 책 추가 & PDF 정밀 추출 ---------- */
+  const pText = $('#pText'), pTitle = $('#pTitle'), pAuthor = $('#pAuthor'), pShelf = $('#pShelf'), pStart = $('#pStart');
+  const pdfFile = $('#pdfFile'), pdfBtn = $('#pdfBtn'), pdfStatus = $('#pdfStatus');
+
+  const syncPaste = () => pStart.disabled = !pText.value.trim();
+  pText.addEventListener('input', syncPaste); syncPaste();
+
+  $('#cleanTextBtn').onclick = () => {
+    if (!pText.value.trim()) return;
+    pText.value = cleanSpacing(pText.value);
+    syncPaste();
+  };
+
+  pdfBtn.onclick = () => pdfFile.click();
+  pdfFile.addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!window.pdfjsLib) {
+      pdfStatus.textContent = 'PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      return;
+    }
+    pdfStatus.textContent = `⏳ '${file.name}'에서 텍스트를 추출하는 중...`;
+    pStart.disabled = true;
+
+    try {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pageParas = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        let lastY = null, lastEndX = null, line = '', lines = [];
+
+        for (const item of content.items) {
+          if (!item.str) continue;
+          const x = item.transform ? item.transform[4] : 0;
+          const y = item.transform ? item.transform[5] : 0;
+          const w = item.width || 0;
+          const fontSize = item.transform ? Math.abs(item.transform[0]) || 12 : 12;
+
+          if (lastY !== null && Math.abs(y - lastY) > fontSize * 0.6) {
+            if (line.trim()) lines.push(line.trim());
+            line = item.str;
+          } else {
+            const gap = lastEndX !== null ? x - lastEndX : 0;
+            const needsSpace = lastEndX !== null && gap > fontSize * 0.22 && !line.endsWith(' ') && !item.str.startsWith(' ');
+            line += (needsSpace ? ' ' : '') + item.str;
+          }
+          lastY = y;
+          lastEndX = x + w;
+        }
+        if (line.trim()) lines.push(line.trim());
+
+        let merged = '';
+        for (const l of lines) {
+          if (!merged) {
+            merged = l;
+          } else if (/[.!?…。"'”’]$/.test(merged) || /^#\s+/.test(l)) {
+            merged += '\n' + l;
+          } else if (merged.endsWith('-')) {
+            merged = merged.slice(0, -1) + l;
+          } else {
+            merged += ' ' + l;
+          }
+        }
+        if (merged) pageParas.push(merged);
+      }
+
+      const extracted = cleanSpacing(pageParas.join('\n\n'));
+      if (!extracted) {
+        pdfStatus.textContent = '⚠️ 텍스트를 추출할 수 없는 PDF입니다. (이미지로 스캔된 PDF일 수 있습니다)';
+        syncPaste();
+        return;
+      }
+
+      if (!pTitle.value.trim()) pTitle.value = file.name.replace(/\.pdf$/i, '');
+      if (!pAuthor.value.trim()) pAuthor.value = 'PDF 문서';
+      pText.value = extracted;
+      pdfStatus.textContent = `✅ 총 ${pdf.numPages}페이지 추출 완료! 띄어쓰기가 정리되었습니다.`;
+      syncPaste();
+    } catch (err) {
+      console.error(err);
+      pdfStatus.textContent = '❌ PDF 파일을 읽는 중 오류가 발생했습니다.';
+      syncPaste();
+    }
+  });
+
+  pStart.onclick = () => {
+    const title = pTitle.value.trim() || '내가 추가한 책';
+    const author = pAuthor.value.trim() || '직접 추가';
+    const shelfId = pShelf.value || '';
+    const text = cleanSpacing(pText.value);
+    if (!text) return;
+
+    const newBook = {
+      id: 'custom-' + Date.now(),
+      title,
+      author,
+      shelfId,
+      text,
+      custom: true
+    };
+    const list = getCustomBooks();
+    list.unshift(newBook);
+    if (store.set('reading-custom-books', list)) {
+      if (shelfId) assignBookToShelf(newBook.id, shelfId);
+      openBook(newBook);
+    }
+  };
+
+  /* ---------- 텍스트 → 문단 ---------- */
+  function parse(text){
+    return cleanSpacing(text).split('\n')
+      .map(l => l.trim()).filter(Boolean)
+      .map(l => {
+        const h = /^#\s+/.test(l);
+        const body = h ? l.replace(/^#\s+/, '') : l;
+        return { h, words: body.split(' ') };
+      });
+  }
+
+  /* ---------- 페이지 나누기 ---------- */
+  function paginate(){
+    const out = []; let page = [];
+    M.innerHTML = '';
+    const fits = () => M.scrollHeight <= M.clientHeight + 1;
+    const flush = () => { if (page.length) out.push(page); page = []; M.innerHTML = ''; };
+
+    paras.forEach((para, pi) => {
+      const n = para.words.length;
+      let from = 0;
+      while (from < n){
+        const el = document.createElement(para.h ? 'h3' : 'p');
+        if (from > 0) el.className = 'cont';
+        M.appendChild(el);
+        el.textContent = para.words.slice(from).join(' ');
+        if (fits()){ page.push({ pi, from, to: n, cont: from > 0 }); break; }
+
+        if (para.h){
+          M.removeChild(el);
+          if (page.length){ flush(); continue; }
+          page.push({ pi, from, to: n }); flush(); break;
+        }
+        let lo = 0, hi = n - from - 1;
+        while (lo < hi){
+          const mid = Math.ceil((lo + hi) / 2);
+          el.textContent = para.words.slice(from, from + mid).join(' ');
+          if (fits()) lo = mid; else hi = mid - 1;
+        }
+        if (lo === 0){
+          M.removeChild(el);
+          if (page.length){
+            const lastSeg = page[page.length - 1];
+            if (page.length > 1 && paras[lastSeg.pi].h){
+              page.pop(); flush();
+              const h = document.createElement('h3');
+              h.textContent = paras[lastSeg.pi].words.join(' ');
+              M.appendChild(h); page.push(lastSeg);
+            } else flush();
+            continue;
+          }
+          lo = 1;
+        }
+        page.push({ pi, from, to: from + lo, cont: from > 0 });
+        from += lo; flush();
+      }
+    });
+    if (page.length) out.push(page);
+    if (!out.length) out.push([]);
+    return out;
+  }
+
+  const startWord = n => { const s = pages[n] && pages[n][0]; return s ? offsets[s.pi] + s.from : 0; };
+  function pageForWord(w){
+    let p = 0;
+    for (let i = 0; i < pages.length; i++){ if (pages[i].length && startWord(i) <= w) p = i; else if (pages[i].length) break; }
+    return p;
+  }
+  const step = () => spread ? 2 : 1;
+
+  /* ---------- 그리기 ---------- */
+  function fillPage(el, n){
+    const t = el.querySelector('.page-text'), f = el.querySelector('.folio');
+    t.innerHTML = ''; f.textContent = '';
+    const pg = pages[n];
+    if (!pg) return;
+    if (!pg.length){ t.innerHTML = '<div class="empty-note">읽을 글이 없어요.</div>'; return; }
+    pg.forEach(s => {
+      const para = paras[s.pi];
+      const node = document.createElement(para.h ? 'h3' : 'p');
+      if (s.cont) node.classList.add('cont');
+      para.words.slice(s.from, s.to).forEach((w, i) => {
+        if (i) node.appendChild(document.createTextNode(' '));
+        const sp = document.createElement('span');
+        sp.className = 'w'; sp.textContent = w;
+        node.appendChild(sp);
+      });
+      t.appendChild(node);
+    });
+    f.textContent = n + 1;
+  }
+
+  function render(){
+    if (spread) idx -= idx % 2;
+    idx = Math.max(0, Math.min(idx, pages.length - 1));
+    fillPage(L, idx);
+    if (spread) fillPage(R, idx + 1);
+    const end = Math.min(idx + step(), pages.length);
+    $('#pageInfo').textContent = (end - idx > 1 ? `${idx + 1}–${end}` : `${idx + 1}`) + ` / ${pages.length}`;
+    $('#bar').style.width = (end / pages.length * 100) + '%';
+    $('#prev').disabled = idx === 0;
+    $('#next').disabled = end >= pages.length;
+    if (cur && cur.id){
+      const prog = store.get('reading-progress') || {};
+      prog[cur.id] = { w: startWord(idx), pct: end / pages.length };
+      store.set('reading-progress', prog);
+    }
+  }
+
+  function layout(keepWord){
+    spread = $('#stage').clientWidth >= 820;
+    book.classList.toggle('single', !spread);
+    book.style.setProperty('--fs', fs + 'px');
+    document.documentElement.style.setProperty('--reader-font', fontFamily);
+    const t = L.querySelector('.page-text');
+    M.style.width = t.clientWidth + 'px';
+    M.style.height = t.clientHeight + 'px';
+    pages = paginate();
+    idx = pageForWord(keepWord || 0);
+    render();
+  }
+
+  async function openBook(b){
+    stopSpeak();
+    closeDict();
+    cur = b;
+    paras = parse(b.text || '');
+    offsets = []; let acc = 0;
+    paras.forEach(p => { offsets.push(acc); acc += p.words.length; });
+    $('#rTitle').textContent = b.title || '';
+    $('#rSub').textContent = [b.author, b.level].filter(Boolean).join(' · ');
+    show('reader');
+    try { await document.fonts.ready; } catch(e){}
+    const saved = b.id && (store.get('reading-progress') || {})[b.id];
+    const startAt = saved && saved.pct < 0.999 ? saved.w : 0;
+    requestAnimationFrame(() => layout(startAt));
+  }
+
+  /* ---------- 페이지 넘기기 ---------- */
+  function turn(dir, keepListening){
+    const ni = idx + dir * step();
+    if (ni < 0 || ni >= pages.length) return false;
+    closeDict();
+    if (!keepListening) stopSpeak();
+    if (!reduceMotion){
+      const src = dir > 0 ? (spread ? R : L) : L;
+      const r = src.getBoundingClientRect(), br = book.getBoundingClientRect();
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.classList.add('turning');
+      Object.assign(clone.style, {
+        position: 'absolute', left: (r.left - br.left) + 'px', top: (r.top - br.top) + 'px',
+        width: r.width + 'px', height: r.height + 'px', zIndex: 5,
+        transformOrigin: dir > 0 ? 'left center' : 'right center'
+      });
+      book.appendChild(clone);
+      clone.animate(
+        [{ transform: 'rotateY(0deg)', filter: 'brightness(1)' },
+         { transform: `rotateY(${dir > 0 ? -92 : 92}deg)`, filter: 'brightness(.7)' }],
+        { duration: 460, easing: 'cubic-bezier(.45,.05,.35,1)' }
+      ).onfinish = () => clone.remove();
+    }
+    idx = ni; render();
+    return true;
+  }
+  $('#prev').onclick = () => turn(-1);
+  $('#next').onclick = () => turn(1);
+  document.addEventListener('keydown', e => {
+    if (!$('#reader').classList.contains('active')) return;
+    if (e.key === 'Escape' && dictPop.classList.contains('open')) { closeDict(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); turn(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
+  });
+  let tx = null, ty = null;
+  $('#stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  $('#stage').addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+    tx = null;
+  });
+
+  /* ---------- 글자 크기 & 폰트 변경 ---------- */
+  function setFs(v){
+    const keep = startWord(idx);
+    fs = Math.max(14, Math.min(30, v));
+    store.set('reading-fs', fs);
+    stopSpeak();
+    closeDict();
+    layout(keep);
+  }
+  $('#fsDown').onclick = () => setFs(fs - 2);
+  $('#fsUp').onclick = () => setFs(fs + 2);
+
+  const fontSelect = $('#fontSelect');
+  fontSelect.value = fontFamily;
+  fontSelect.onchange = async () => {
+    const keep = startWord(idx);
+    fontFamily = fontSelect.value;
+    store.set('reading-font', fontFamily);
+    document.documentElement.style.setProperty('--reader-font', fontFamily);
+    stopSpeak();
+    closeDict();
+    try { await document.fonts.ready; } catch(e){}
+    layout(keep);
+  };
+
+  let rt;
+  addEventListener('resize', () => {
+    if (!$('#reader').classList.contains('active')) return;
+    closeDict();
+    clearTimeout(rt);
+    rt = setTimeout(() => layout(startWord(idx)), 150);
+  });
+
+  /* ---------- 영한사전 팝업 & 소리 (발음 듣기 / 문장 하이라이트 읽어주기) ---------- */
+  const synth = window.speechSynthesis;
+  let token = 0, listening = false, marked = null, markedSent = [];
+  const langOf = t => /[가-힣]/.test(t) ? 'ko-KR' : 'en-US';
+  function utter(text){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langOf(text); u.rate = 0.9;
+    const v = synth.getVoices().find(v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2)));
+    if (v) u.voice = v;
+    return u;
+  }
+  function mark(sp){
+    if (marked) marked.classList.remove('say');
+    marked = sp;
+    if (sp) sp.classList.add('say');
+  }
+  function markSentence(words){
+    markedSent.forEach(sp => sp.classList.remove('sent'));
+    markedSent = Array.isArray(words) ? words : [];
+    markedSent.forEach(sp => sp.classList.add('sent'));
+  }
+  function setListenBtn(){
+    const b = $('#listen');
+    b.classList.toggle('on', listening);
+    b.textContent = listening ? '■ 멈추기' : '🔊 읽어주기';
+  }
+  function stopSpeak(){
+    listening = false; token++;
+    if (synth) synth.cancel();
+    mark(null);
+    markSentence([]);
+    setListenBtn();
+  }
+
+  function speakWord(word, sp){
+    if (!synth || !word) return;
+    stopSpeak();
+    const tok = ++token;
+    const u = utter(word);
+    u.onend = () => {
+      if (tok === token && !dictPop.classList.contains('open')) mark(null);
+    };
+    if (sp) mark(sp);
+    synth.speak(u);
+  }
+
+  /* 영한사전 로직 */
+  const dictPop = $('#dictPop');
+  const dictWordEl = $('#dictWord');
+  const dictPhonEl = $('#dictPhon');
+  const dictBodyEl = $('#dictBody');
+  const dictFootEl = $('#dictFoot');
+  const dictCache = new Map();
+  let currentDictWord = '', dictReqId = 0;
+
+  const POS_KO = {
+    noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사',
+    pronoun: '대명사', preposition: '전치사', conjunction: '접속사',
+    interjection: '감탄사', exclamation: '감탄사', determiner: '한정사'
+  };
+
+  function closeDict(){
+    dictPop.classList.remove('open');
+    if (!listening) mark(null);
+  }
+  $('#dictCloseBtn').onclick = closeDict;
+  $('#dictSpeakBtn').onclick = () => {
+    if (currentDictWord) speakWord(currentDictWord, marked);
+  };
+
+  document.addEventListener('click', e => {
+    if (!dictPop.classList.contains('open')) return;
+    if (e.target.closest('#dictPop') || e.target.closest('.w')) return;
+    closeDict();
+  });
+
+  function positionDict(targetEl){
+    const rect = targetEl.getBoundingClientRect();
+    dictPop.classList.add('open');
+    const popW = dictPop.offsetWidth || 320;
+    const popH = dictPop.offsetHeight || 220;
+
+    let left = rect.left + (rect.width / 2) - (popW / 2);
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+
+    let top = rect.bottom + 10;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 10);
+    }
+    dictPop.style.left = left + 'px';
+    dictPop.style.top = top + 'px';
+  }
+
+  async function translateEnToKo(text){
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ko`);
+      if (!res.ok) return '';
+      const data = await res.json();
+      const tr = data && data.responseData && data.responseData.translatedText;
+      if (!tr || tr.toLowerCase() === text.toLowerCase() || /MYMEMORY WARNING/i.test(tr)) return '';
+      return tr;
+    } catch {
+      return '';
+    }
+  }
+
+  async function lookupEnglish(rawWord){
+    const clean = rawWord.replace(/’/g, "'").replace(/^'+|'+$/g, '');
+    const key = clean.toLowerCase();
+    if (dictCache.has(key)) return dictCache.get(key);
+
+    const [wordKo, dictData] = await Promise.all([
+      translateEnToKo(clean),
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`)
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
+    ]);
+
+    let phonetic = '';
+    const items = [];
+
+    if (Array.isArray(dictData) && dictData[0]) {
+      const entry = dictData[0];
+      phonetic = entry.phonetic || (entry.phonetics && (entry.phonetics.find(p => p.text) || {}).text) || '';
+
+      for (const m of (entry.meanings || []).slice(0, 3)) {
+        const defObj = m.definitions && m.definitions[0];
+        if (!defObj) continue;
+        items.push({
+          pos: POS_KO[m.partOfSpeech] || m.partOfSpeech,
+          enDef: defObj.definition,
+          koDef: '',
+          example: defObj.example || ''
+        });
+      }
+
+      await Promise.all(items.map(async it => {
+        it.koDef = await translateEnToKo(it.enDef);
+      }));
+    }
+
+    const result = { word: clean, phonetic, wordKo, items };
+    dictCache.set(key, result);
+    return result;
+  }
+
+  async function openDictForWord(rawWord, sp){
+    const isKorean = /[가-힣]/.test(rawWord);
+    currentDictWord = rawWord;
+    dictWordEl.textContent = rawWord;
+    dictPhonEl.textContent = '';
+
+    const enc = encodeURIComponent(rawWord);
+    if (isKorean) {
+      dictFootEl.innerHTML = `
+        <a class="dict-link" href="https://ko.dict.naver.com/#/search?query=${enc}" target="_blank" rel="noopener">네이버 국어사전 ↗</a>
+        <a class="dict-link" href="https://dic.daum.net/search.do?q=${enc}&dic=kor" target="_blank" rel="noopener">다음 국어사전 ↗</a>
+      `;
+      dictBodyEl.innerHTML = `<div class="dict-main-ko">한국어 단어 발음을 재생했어요.</div>`;
+      positionDict(sp);
+      return;
+    }
+
+    dictFootEl.innerHTML = `
+      <a class="dict-link" href="https://en.dict.naver.com/#/search?query=${enc}" target="_blank" rel="noopener">네이버 영한사전 ↗</a>
+      <a class="dict-link" href="https://dic.daum.net/search.do?q=${enc}&dic=eng" target="_blank" rel="noopener">다음 영한사전 ↗</a>
+    `;
+    dictBodyEl.innerHTML = `<div class="dict-loading">📖 뜻을 찾는 중...</div>`;
+    positionDict(sp);
+
+    const reqId = ++dictReqId;
+    const info = await lookupEnglish(rawWord);
+    if (reqId !== dictReqId || !dictPop.classList.contains('open')) return;
+
+    dictPhonEl.textContent = info.phonetic || '';
+    let html = '';
+
+    if (info.wordKo) {
+      html += `<div class="dict-main-ko">${escapeHtml(info.wordKo)}</div>`;
+    }
+
+    if (info.items.length) {
+      html += info.items.map(it => `
+        <div class="dict-entry">
+          <span class="dict-pos">${escapeHtml(it.pos)}</span>
+          ${it.koDef ? `<p class="dict-def">${escapeHtml(it.koDef)}</p>` : ''}
+          <p class="dict-en">${escapeHtml(it.enDef)}</p>
+          ${it.example ? `<p class="dict-ex">"${escapeHtml(it.example)}"</p>` : ''}
+        </div>
+      `).join('');
+    } else if (!info.wordKo) {
+      html = `<div class="dict-loading">사전 결과를 바로 불러오지 못했어요.<br>아래 <b>네이버·다음 영한사전</b> 버튼으로 확인해 보세요.</div>`;
+    }
+
+    dictBodyEl.innerHTML = html;
+    positionDict(sp);
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+  }
+
+  book.addEventListener('click', e => {
+    if (e.target.closest('.turning')) return;
+
+    const sp = e.target.closest('.w');
+    if (sp) {
+      const word = sp.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      if (!word) return;
+      speakWord(word, sp);
+      openDictForWord(word, sp);
+      return;
+    }
+
+    if (dictPop.classList.contains('open')) {
+      closeDict();
+      return;
+    }
+
+    if (spread) {
+      if (e.target.closest('#pageL')) turn(-1);
+      else if (e.target.closest('#pageR')) turn(1);
+    } else {
+      const rect = L.getBoundingClientRect();
+      if (e.clientX - rect.left > rect.width * 0.5) turn(1);
+      else turn(-1);
+    }
+  });
+
+  function readVisible(){
+    if (!listening) return;
+    const blocks = [...L.querySelectorAll('.page-text p, .page-text h3'), ...(spread ? R.querySelectorAll('.page-text p, .page-text h3') : [])];
+    const chunks = [];
+    blocks.forEach(block => {
+      const spans = [...block.querySelectorAll('.w')];
+      let c = [];
+      spans.forEach(sp => {
+        c.push(sp);
+        if (/[.!?…。]["'”’)]*$/.test(sp.textContent)) {
+          chunks.push(c);
+          c = [];
+        }
+      });
+      if (c.length) chunks.push(c);
+    });
+    if (!chunks.length){ stopSpeak(); return; }
+
+    const tok = ++token;
+    let k = 0;
+    const next = () => {
+      if (tok !== token) return;
+      if (k >= chunks.length){
+        mark(null);
+        markSentence([]);
+        if (listening && turn(1, true)) setTimeout(() => { if (tok === token) readVisible(); }, 520);
+        else stopSpeak();
+        return;
+      }
+      const words = chunks[k++];
+      let text = '', starts = [];
+      words.forEach(sp => { starts.push(text.length); text += sp.textContent + ' '; });
+      const u = utter(text);
+      markSentence(words);
+      mark(words[0]);
+      u.onboundary = e => {
+        if (tok !== token) return;
+        let i = starts.length - 1;
+        while (i > 0 && starts[i] > e.charIndex) i--;
+        mark(words[i]);
+      };
+      u.onend = next;
+      u.onerror = () => { if (tok === token) stopSpeak(); };
+      synth.speak(u);
+    };
+    synth.cancel();
+    next();
+  }
+  $('#listen').onclick = () => {
+    if (!synth){ alert('이 브라우저는 읽어주기 기능을 지원하지 않아요.'); return; }
+    closeDict();
+    if (listening){ stopSpeak(); return; }
+    stopSpeak(); listening = true; setListenBtn(); readVisible();
+  };
+  if (synth) synth.getVoices();
+
+  $('#rBack').onclick = () => { stopSpeak(); closeDict(); renderShelf(); show('library'); };
+
+  renderShelf();
+})();
+</script>
+</body>
+</html>
