@@ -481,6 +481,7 @@ function MobileNav({ location }: { location: string }) {
       {[
         { href: '/dashboard', label: '오늘', icon: HomeIcon },
         { href: '/quiz', label: '퀴즈', icon: ClipboardList },
+        { href: '/books', label: '책', icon: BookOpenIcon },
         { href: '/words', label: '단어', icon: WordsIcon },
         { href: '/vocabulary', label: '단어장', icon: Layers3 },
         { href: '/progress', label: '기록', icon: BarChart3 },
