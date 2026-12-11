@@ -46,6 +46,7 @@ import { Layers as WordsIcon, BookOpen as BookOpenIcon } from 'lucide-react';
 import PersianCatFriends from '@/components/persian-cat-friends';
 import { useAdminAccess } from '@/hooks/use-admin-access';
 import LevelAssignments from '@/components/level-assignments';
+import WordSetEditor from '@/pages/WordSetEditor';
 import type { Assignment, LearningContent } from '@workspace/api-client-react';
 import { parseDirectMaterial, prepareAssignmentPractice } from '@/lib/practice-material';
 import { apiFetch, setApiAuthTokenGetter } from '@/lib/api-fetch';
@@ -407,6 +408,13 @@ function AccountControl() {
             className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
           >
             퀴즈 출제
+          </Link>
+          <Link
+            href="/word-editor"
+            data-testid="link-word-editor"
+            className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
+          >
+            단어 편집
           </Link>
         </>
       )}
@@ -790,6 +798,7 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
     <Route path="/progress"><Progress learned={learned} /></Route>
     <Route path="/report"><LearningReport level={level} metrics={metrics} /></Route>
     <Route path="/admin"><AdminUpload /></Route>
+    <Route path="/word-editor"><WordSetEditor /></Route>
     <Route path="/phonics">
       <div className="w-full h-full min-h-[calc(100vh-4rem)] flex flex-col bg-amber-50 rounded-2xl overflow-hidden shadow-sm">
         <iframe src="/phonics.html" title="파닉스" className="w-full flex-1 border-0 min-h-[850px]" />
