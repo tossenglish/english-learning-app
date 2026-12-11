@@ -28,6 +28,8 @@
   .lib-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
   .lib h1{font-family:'Gowun Batang',serif;font-size:32px;margin:0 0 6px;color:#fff}
   .lib .lead{margin:0;color:var(--soft)}
+  .lib-status{margin:8px 0 0;font-size:13px;color:var(--accent)}
+  .lib-status:empty{display:none}
 
   /* 책장(카테고리) 탭 바 */
   .shelf-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
@@ -225,6 +227,7 @@
       <div>
         <h1>독서 프로그램</h1>
         <p class="lead">책장을 만들어 책을 분류하고 읽어보세요</p>
+        <p class="lib-status" id="libStatus">📚 책 목록을 불러오는 중...</p>
       </div>
     </div>
 
@@ -334,27 +337,122 @@
   }
 
   const $ = s => document.querySelector(s);
+  // 개인 설정(읽던 위치, 글자 크기, 글씨체)은 계속 각자 브라우저에 저장
   const store = {
     get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
     set(k,v){
       try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-      catch(e){ alert('브라우저 저장 공간이 부족해 저장하지 못했습니다.'); return false; }
+      catch(e){ return false; }
     }
   };
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const book = $('#book'), L = $('#pageL'), R = $('#pageR'), M = $('#measure');
   const DEFAULT_BOOKS = (Array.isArray(window.BOOKS) ? window.BOOKS : []).filter(b => b && b.text);
-  const getCustomBooks = () => store.get('reading-custom-books') || [];
-  const allBooks = () => [...DEFAULT_BOOKS, ...getCustomBooks()];
+
+  /* ---------- 서버(모든 학생 공용) 서재 데이터 ---------- */
+  // 책, 책장, 책-책장 연결 정보는 서버 DB에 저장되어 모든 기기에서 똑같이 보여요.
+  const shared = { books: [], shelves: [], bookShelfMap: {} };
+  let canEdit = false;   // 관리자만 true
+  let loaded = false;    // 서버에서 불러오기 성공 여부
+  const libStatus = $('#libStatus');
+
+  async function authHeaders(){
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      // 사이트 안(iframe)에서 열렸으면 부모 화면의 로그인 정보를 함께 보냄
+      const clerk = (window.parent && window.parent !== window && window.parent.Clerk) || window.Clerk;
+      const token = clerk && clerk.session ? await clerk.session.getToken() : null;
+      if (token) headers.Authorization = 'Bearer ' + token;
+    } catch(e){}
+    return headers;
+  }
+
+  async function loadShared(){
+    try {
+      const res = await fetch('/api/books', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: await authHeaders()
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      shared.books = Array.isArray(data.books) ? data.books : [];
+      shared.shelves = Array.isArray(data.shelves) ? data.shelves : [];
+      shared.bookShelfMap = data.bookShelfMap && typeof data.bookShelfMap === 'object' ? data.bookShelfMap : {};
+      canEdit = !!data.canEdit;
+      loaded = true;
+      libStatus.textContent = '';
+    } catch(e){
+      console.error('책 목록 불러오기 실패', e);
+      loaded = false;
+      libStatus.textContent = '⚠️ 책 목록을 서버에서 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+    }
+  }
+
+  let saveQueue = Promise.resolve(true);
+  function saveShared(){
+    if (!canEdit) {
+      alert('책과 책장은 관리자 계정으로 로그인해야 추가·수정할 수 있어요.');
+      return Promise.resolve(false);
+    }
+    const body = JSON.stringify({
+      books: shared.books,
+      shelves: shared.shelves,
+      bookShelfMap: shared.bookShelfMap
+    });
+    saveQueue = saveQueue.then(async () => {
+      try {
+        const res = await fetch('/api/books', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: await authHeaders(),
+          body
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return true;
+      } catch(e){
+        console.error('책 저장 실패', e);
+        alert('서버에 저장하지 못했어요. 인터넷 연결이나 로그인 상태를 확인해 주세요.');
+        return false;
+      }
+    });
+    return saveQueue;
+  }
+
+  // 예전에 이 브라우저(또는 books.js)에만 있던 책을 서버로 한 번 옮기기
+  async function migrateLocalOnce(){
+    if (!loaded || !canEdit) return;
+    if (shared.books.length || shared.shelves.length) return;
+
+    const localBooks = store.get('reading-custom-books') || [];
+    const localShelves = store.get('reading-shelves') || [];
+    const localMap = store.get('reading-book-shelves') || {};
+    const merged = [...localBooks];
+    DEFAULT_BOOKS.filter(b => b.custom).forEach(b => {
+      if (!merged.some(x => x.id === b.id)) merged.push(b);
+    });
+    if (!merged.length && !localShelves.length) return;
+
+    shared.books = merged;
+    shared.shelves = localShelves;
+    shared.bookShelfMap = localMap;
+    if (await saveShared()) {
+      alert(`기존 책 ${merged.length}권과 책장 ${localShelves.length}개를 서버로 옮겼어요.\n이제 모든 학생 화면에 보여요.`);
+    }
+  }
+
+  const getCustomBooks = () => shared.books;
+  const allBooks = () => {
+    const ids = new Set(shared.books.map(b => b.id));
+    return [...shared.books, ...DEFAULT_BOOKS.filter(b => !ids.has(b.id))];
+  };
 
   /* ---------- 책장(폴더) 상태 관리 ---------- */
   // shelves: [{ id: 'shelf-1', name: '초등 리딩' }, ...]
   // bookShelfMap: { [bookId]: shelfId }
-  const getShelves = () => store.get('reading-shelves') || [];
-  const setShelves = list => store.set('reading-shelves', list);
-  const getBookShelfMap = () => store.get('reading-book-shelves') || {};
-  const setBookShelfMap = map => store.set('reading-book-shelves', map);
+  const getShelves = () => shared.shelves;
+  const getBookShelfMap = () => shared.bookShelfMap;
 
   let activeShelf = 'ALL'; // 'ALL' | 'UNASSIGNED' | shelfId
 
@@ -369,18 +467,14 @@
     const map = getBookShelfMap();
     if (!shelfId) delete map[bookId];
     else map[bookId] = shelfId;
-    setBookShelfMap(map);
 
-    // 커스텀 책 배열에도 함께 반영
-    const custom = getCustomBooks();
-    const idxBook = custom.findIndex(x => x.id === bookId);
-    if (idxBook !== -1) {
-      custom[idxBook].shelfId = shelfId || '';
-      store.set('reading-custom-books', custom);
-    }
+    const target = shared.books.find(x => x.id === bookId);
+    if (target) target.shelfId = shelfId || '';
+    return saveShared();
   }
 
   function createShelf(){
+    if (!canEdit) { saveShared(); return null; }
     const name = prompt('새 책장 이름을 입력하세요 (예: 초등 리딩, 중등 내신, 영문 원서)');
     if (!name || !name.trim()) return null;
     const trimmed = name.trim();
@@ -391,20 +485,19 @@
     }
     const newShelf = { id: 'shelf-' + Date.now(), name: trimmed };
     shelves.push(newShelf);
-    setShelves(shelves);
+    saveShared();
     activeShelf = newShelf.id;
     renderShelf();
     return newShelf;
   }
 
   function renameCurrentShelf(){
-    const shelves = getShelves();
-    const target = shelves.find(s => s.id === activeShelf);
+    const target = getShelves().find(s => s.id === activeShelf);
     if (!target) return;
     const nextName = prompt('새 책장 이름을 입력하세요:', target.name);
     if (!nextName || !nextName.trim() || nextName.trim() === target.name) return;
     target.name = nextName.trim();
-    setShelves(shelves);
+    saveShared();
     renderShelf();
   }
 
@@ -414,14 +507,14 @@
     if (!target) return;
     if (!confirm(`'${target.name}' 책장을 삭제할까요?\n(책장 안에 있던 책들은 삭제되지 않고 '미분류'로 남습니다.)`)) return;
 
-    const nextShelves = shelves.filter(s => s.id !== activeShelf);
-    setShelves(nextShelves);
-
+    const removedId = activeShelf;
+    shared.shelves = shelves.filter(s => s.id !== removedId);
     const map = getBookShelfMap();
     Object.keys(map).forEach(bid => {
-      if (map[bid] === activeShelf) delete map[bid];
+      if (map[bid] === removedId) delete map[bid];
     });
-    setBookShelfMap(map);
+    shared.books.forEach(b => { if (b.shelfId === removedId) b.shelfId = ''; });
+    saveShared();
 
     activeShelf = 'ALL';
     renderShelf();
@@ -512,15 +605,13 @@
     return `hsl(${h} 42% 36%)`;
   }
   function deleteCustomBook(id){
-    if (!confirm('이 책을 책장에서 삭제할까요?')) return;
-    const nextList = getCustomBooks().filter(b => b.id !== id);
-    store.set('reading-custom-books', nextList);
+    if (!confirm('이 책을 책장에서 삭제할까요?\n(모든 학생 화면에서 사라져요.)')) return;
+    shared.books = shared.books.filter(b => b.id !== id);
+    delete shared.bookShelfMap[id];
+    saveShared();
     const prog = store.get('reading-progress') || {};
     delete prog[id];
     store.set('reading-progress', prog);
-    const map = getBookShelfMap();
-    delete map[id];
-    setBookShelfMap(map);
     renderShelf();
   }
 
@@ -555,12 +646,14 @@
       tabsEl.appendChild(btn);
     });
 
-    const addShelfBtn = document.createElement('button');
-    addShelfBtn.type = 'button';
-    addShelfBtn.className = 'tab-add';
-    addShelfBtn.textContent = '+ 새 책장';
-    addShelfBtn.onclick = createShelf;
-    tabsEl.appendChild(addShelfBtn);
+    if (canEdit) {
+      const addShelfBtn = document.createElement('button');
+      addShelfBtn.type = 'button';
+      addShelfBtn.className = 'tab-add';
+      addShelfBtn.textContent = '+ 새 책장';
+      addShelfBtn.onclick = createShelf;
+      tabsEl.appendChild(addShelfBtn);
+    }
 
     // 2. 현재 선택된 책장 헤더 & 관리 버튼
     const curNameEl = $('#shelfCurrentName');
@@ -576,20 +669,22 @@
       const cnt = books.filter(b => getBookShelfId(b) === activeShelf).length;
       curNameEl.textContent = `📖 ${sObj ? sObj.name : ''} (${cnt}권)`;
 
-      const renameBtn = document.createElement('button');
-      renameBtn.type = 'button';
-      renameBtn.className = 'mini-btn';
-      renameBtn.textContent = '✏️ 이름 수정';
-      renameBtn.onclick = renameCurrentShelf;
+      if (canEdit) {
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 'mini-btn';
+        renameBtn.textContent = '✏️ 이름 수정';
+        renameBtn.onclick = renameCurrentShelf;
 
-      const delShelfBtn = document.createElement('button');
-      delShelfBtn.type = 'button';
-      delShelfBtn.className = 'mini-btn danger';
-      delShelfBtn.textContent = '🗑️ 책장 삭제';
-      delShelfBtn.onclick = deleteCurrentShelf;
+        const delShelfBtn = document.createElement('button');
+        delShelfBtn.type = 'button';
+        delShelfBtn.className = 'mini-btn danger';
+        delShelfBtn.textContent = '🗑️ 책장 삭제';
+        delShelfBtn.onclick = deleteCurrentShelf;
 
-      actionsEl.appendChild(renameBtn);
-      actionsEl.appendChild(delShelfBtn);
+        actionsEl.appendChild(renameBtn);
+        actionsEl.appendChild(delShelfBtn);
+      }
     }
 
     // 3. 책 목록 필터링 및 카드 렌더링
@@ -603,6 +698,7 @@
     const shelf = $('#shelf'); shelf.innerHTML = '';
     const prog = store.get('reading-progress') || {};
     const shelfNameById = Object.fromEntries(shelves.map(s => [s.id, s.name]));
+    const serverIds = new Set(shared.books.map(b => b.id));
 
     filteredBooks.forEach(b => {
       const btn = document.createElement('button');
@@ -627,44 +723,48 @@
       if (p) btn.querySelector('.prog').textContent = p.pct >= 0.999 ? '다 읽었어요 ✓' : `${Math.round(p.pct * 100)}% · 이어 읽기`;
       btn.onclick = () => openBook(b);
 
-      // 우측 상단 관리 아이콘 (책장 이동 + 커스텀 책 삭제)
-      const tools = document.createElement('div');
-      tools.className = 'card-tools';
+      // 우측 상단 관리 아이콘 (관리자에게만 보임)
+      if (canEdit) {
+        const tools = document.createElement('div');
+        tools.className = 'card-tools';
 
-      const moveBtn = document.createElement('span');
-      moveBtn.className = 'tool-icon';
-      moveBtn.title = '다른 책장으로 옮기기';
-      moveBtn.textContent = '📁';
-      moveBtn.onclick = e => { e.stopPropagation(); openMoveModal(b); };
-      tools.appendChild(moveBtn);
+        const moveBtn = document.createElement('span');
+        moveBtn.className = 'tool-icon';
+        moveBtn.title = '다른 책장으로 옮기기';
+        moveBtn.textContent = '📁';
+        moveBtn.onclick = e => { e.stopPropagation(); openMoveModal(b); };
+        tools.appendChild(moveBtn);
 
-      if (b.custom) {
-        const del = document.createElement('span');
-        del.className = 'tool-icon del';
-        del.title = '책 삭제';
-        del.textContent = '×';
-        del.onclick = e => { e.stopPropagation(); deleteCustomBook(b.id); };
-        tools.appendChild(del);
+        if (serverIds.has(b.id)) {
+          const del = document.createElement('span');
+          del.className = 'tool-icon del';
+          del.title = '책 삭제';
+          del.textContent = '×';
+          del.onclick = e => { e.stopPropagation(); deleteCustomBook(b.id); };
+          tools.appendChild(del);
+        }
+        btn.appendChild(tools);
       }
-      btn.appendChild(tools);
       shelf.appendChild(btn);
     });
 
-    // 새 책 추가 카드
-    const add = document.createElement('button');
-    add.className = 'card';
-    add.innerHTML = '<div class="cover add-cover">＋</div><div class="meta"><strong>새 책 추가 / PDF</strong><span class="sub">PDF 업로드 또는 글 붙여넣기</span></div>';
-    add.onclick = () => {
-      $('#pTitle').value = '';
-      $('#pAuthor').value = '';
-      $('#pText').value = '';
-      $('#pdfFile').value = '';
-      $('#pdfStatus').textContent = 'PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.';
-      populateShelfSelect();
-      syncPaste();
-      show('paste');
-    };
-    shelf.appendChild(add);
+    // 새 책 추가 카드 (관리자에게만 보임)
+    if (canEdit) {
+      const add = document.createElement('button');
+      add.className = 'card';
+      add.innerHTML = '<div class="cover add-cover">＋</div><div class="meta"><strong>새 책 추가 / PDF</strong><span class="sub">PDF 업로드 또는 글 붙여넣기</span></div>';
+      add.onclick = () => {
+        $('#pTitle').value = '';
+        $('#pAuthor').value = '';
+        $('#pText').value = '';
+        $('#pdfFile').value = '';
+        $('#pdfStatus').textContent = 'PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.';
+        populateShelfSelect();
+        syncPaste();
+        show('paste');
+      };
+      shelf.appendChild(add);
+    }
   }
 
   function populateShelfSelect(){
@@ -765,7 +865,7 @@
     }
   });
 
-  pStart.onclick = () => {
+  pStart.onclick = async () => {
     const title = pTitle.value.trim() || '내가 추가한 책';
     const author = pAuthor.value.trim() || '직접 추가';
     const shelfId = pShelf.value || '';
@@ -780,11 +880,20 @@
       text,
       custom: true
     };
-    const list = getCustomBooks();
-    list.unshift(newBook);
-    if (store.set('reading-custom-books', list)) {
-      if (shelfId) assignBookToShelf(newBook.id, shelfId);
+    shared.books.unshift(newBook);
+    if (shelfId) shared.bookShelfMap[newBook.id] = shelfId;
+
+    pStart.disabled = true;
+    pStart.textContent = '서버에 저장하는 중...';
+    const ok = await saveShared();
+    pStart.textContent = '책장에 저장하고 바로 읽기';
+    syncPaste();
+
+    if (ok) {
       openBook(newBook);
+    } else {
+      shared.books = shared.books.filter(b => b !== newBook);
+      delete shared.bookShelfMap[newBook.id];
     }
   };
 
@@ -1290,7 +1399,12 @@
 
   $('#rBack').onclick = () => { stopSpeak(); closeDict(); renderShelf(); show('library'); };
 
+  // 처음 화면: books.js 책을 먼저 보여주고, 서버 데이터를 받아오면 다시 그림
   renderShelf();
+  loadShared().then(async () => {
+    await migrateLocalOnce();
+    renderShelf();
+  });
 })();
 </script>
 </body>

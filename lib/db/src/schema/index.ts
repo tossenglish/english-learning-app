@@ -31,4 +31,5 @@ export * from "./member-contacts";
 export * from "./attendance-records";
 export * from "./assignment-notifications";
 export * from "./shared-words";
+export * from "./toss-books";
 
