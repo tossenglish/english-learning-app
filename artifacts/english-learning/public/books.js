@@ -1,10 +1,1 @@
-window.BOOKS = [
-  {
-    "id": "custom-1796912300327",
-    "title": "BR 300 LV3",
-    "author": "문원장",
-    "shelfId": "shelf-1796912341705",
-    "text": "Unit 1> Right Behind the Stars: The Paparazzi and Sasaeng\n\nWe often imagine that celebrities live glamorous lives when we see them on TV. But contrary to popular belief, our\nfavorite singers and actors are ordinary human beings who desire privacy. Unfortunately, the paparazzi have no respect for celebrities’ personal lives. Have you ever seen pictures of angry celebrities in a magazine or on the Internet? You might have been surprised by their furious expressions in the photographs. That exact feeling of shock is what the paparazzi aim for. Once, the paparazzi were ordinary photojournalists. However, their occupation is no longer considered journalism because they do not hesitate to stalk celebrities and take purposely unfavorable photographs by provoking these stars. Why do they do this? The primary motivator is money.\nThey can sell controversial pictures at higher prices. In addition, such pictures are used to write articles with misleading titles to draw attention. Understandably, many celebrities feel uncomfortable whenever the paparazzi are around, and some have had to sue paparazzi agencies for invasion of privacy. The “Sasaeng” is another serious violator of celebrities’ private lives. Sasaengs are overenthusiastic fans of the “Korean Wave.” The expression is used to describe the increasing popularity of South Korean culture and entertainment. These fans mostly consist of female teenagers who idolize K-pop stars. The sasaengs’ passion often causes them to commit shameful acts of violation. There have been cases of these fans breaking and entering the homes of their favorite idols, and even installing surveillance cameras near their homes. On one occasion, an enthusiastic sasaeng took a taxi and chased after a boy band through a GPS tracker, which ended in a six-car accident. While it is normal to enjoy pop culture and its superstars, we must remember that the stars we see on screen and on stage are people. We can’t violate a person’s privacy just because he or she is famous. Everyone deserves respect and common courtesy, regardless of one’s occupation or celebrity status.",
-    "custom": true
-  }
-];
+window.BOOKS = [];
