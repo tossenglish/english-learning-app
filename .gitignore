@@ -49,3 +49,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Secrets (keep only .env.example)
+.env
+.env.*
+!.env.example
