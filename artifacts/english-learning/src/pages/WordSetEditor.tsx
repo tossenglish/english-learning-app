@@ -10,7 +10,17 @@ interface WordSet {
   id: string;
   title: string;
   words: WordItem[];
+  year?: number;
+  month?: number;
 }
+
+const THIS_YEAR = new Date().getFullYear();
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+// 폴더에 없는 세트는 뒤로, 나머지는 최신 연도·월이 앞으로
+const folderOrder = (s: WordSet) => (s.year && s.month ? s.year * 100 + s.month : 0);
+const folderName = (s: WordSet) =>
+  s.year && s.month ? `모의고사단어장 > ${s.year}년 > ${s.month}월` : "폴더 없음";
 
 export default function WordSetEditor() {
   const [sets, setSets] = useState<WordSet[]>([]);
@@ -49,9 +59,9 @@ export default function WordSetEditor() {
     setStatus("");
   };
 
-  // 현재 입력창 내용을 WordItem 배열로 파싱
-  const parseCurrentWords = (): WordItem[] => {
-    return rawText
+  // 입력창 내용을 WordItem 배열로 파싱
+  const parseWords = (text: string): WordItem[] => {
+    return text
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line.includes("|"))
@@ -62,6 +72,15 @@ export default function WordSetEditor() {
       .filter((w) => w.en && w.ko);
   };
 
+  // 선택한 단어장의 변경 내용을 바로 목록에 반영 (다른 단어장을 골라도 유지돼요)
+  const updateSelected = (patch: Partial<WordSet>) => {
+    setSets((prev) => prev.map((s) => (s.id === selectedId ? { ...s, ...patch } : s)));
+  };
+
+  const selected = sets.find((s) => s.id === selectedId);
+  const folders = [...new Set([...sets].sort((a, b) => folderOrder(b) - folderOrder(a)).map(folderName))];
+  const years = [...new Set([...Array.from({ length: 6 }, (_, i) => THIS_YEAR + 1 - i), ...(selected?.year ? [selected.year] : [])])].sort((a, b) => b - a);
+
   // 3. 새 단어장 추가
   const handleAddSet = () => {
     const newId = `set-${Date.now()}`;
@@ -69,6 +88,9 @@ export default function WordSetEditor() {
       id: newId,
       title: "새 단어장",
       words: [{ en: "apple", ko: "사과" }],
+      // 지금 보고 있는 폴더에 만들어요.
+      year: selected ? selected.year : THIS_YEAR,
+      month: selected ? selected.month : new Date().getMonth() + 1,
     };
     const nextSets = [...sets, newSet];
     setSets(nextSets);
@@ -96,11 +118,7 @@ export default function WordSetEditor() {
   // 5. 전체 세트 목록을 서버(PUT /api/word-sets)에 통째로 저장
   const handleSaveAll = async () => {
     setStatus("저장 중...");
-    const updatedSets = sets.map((s) =>
-      s.id === selectedId
-        ? { ...s, title: title.trim() || s.id, words: parseCurrentWords() }
-        : s
-    );
+    const updatedSets = sets.map((s) => ({ ...s, title: s.title.trim() || s.id }));
 
     try {
       const res = await apiFetch("/api/word-sets", {
@@ -167,10 +185,16 @@ export default function WordSetEditor() {
             style={{ flex: 1, padding: "8px", fontSize: "16px" }}
           >
             {sets.length === 0 && <option value="">등록된 단어장이 없습니다</option>}
-            {sets.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title} ({s.words.length}단어)
-              </option>
+            {folders.map((folder) => (
+              <optgroup key={folder} label={folder}>
+                {sets
+                  .filter((s) => folderName(s) === folder)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title} ({s.words.length}단어)
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </select>
           {selectedId && (
@@ -196,12 +220,57 @@ export default function WordSetEditor() {
         <>
           <div style={{ marginBottom: "16px" }}>
             <label style={{ display: "block", fontWeight: "bold", marginBottom: "6px" }}>
+              폴더 (모의고사단어장 &gt; 연도 &gt; 월)
+            </label>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <select
+                aria-label="연도"
+                value={selected?.year ?? ""}
+                onChange={(e) => {
+                  const year = Number(e.target.value);
+                  updateSelected(
+                    year
+                      ? { year, month: selected?.month ?? new Date().getMonth() + 1 }
+                      : { year: undefined, month: undefined }
+                  );
+                }}
+                style={{ flex: 1, padding: "8px", fontSize: "16px" }}
+              >
+                <option value="">폴더 없음</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}년
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="월"
+                value={selected?.month ?? ""}
+                disabled={!selected?.year}
+                onChange={(e) => updateSelected({ month: Number(e.target.value) })}
+                style={{ flex: 1, padding: "8px", fontSize: "16px" }}
+              >
+                {!selected?.year && <option value="">-</option>}
+                {MONTHS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}월
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: "16px" }}>
+            <label style={{ display: "block", fontWeight: "bold", marginBottom: "6px" }}>
               단어장 제목
             </label>
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                updateSelected({ title: e.target.value });
+              }}
               style={{ width: "100%", padding: "8px", fontSize: "16px" }}
             />
           </div>
@@ -214,7 +283,10 @@ export default function WordSetEditor() {
             <textarea
               rows={15}
               value={rawText}
-              onChange={(e) => setRawText(e.target.value)}
+              onChange={(e) => {
+                setRawText(e.target.value);
+                updateSelected({ words: parseWords(e.target.value) });
+              }}
               placeholder={"apple|사과\nbanana|바나나"}
               style={{
                 width: "100%",

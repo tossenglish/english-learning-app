@@ -11,7 +11,14 @@ const MAX_SETS = 200;
 const MAX_WORDS = 2000;
 
 type Word = { en: string; ko: string };
-type WordSet = { id: string; title: string; words: Word[] };
+// year, month가 있으면 "모의고사단어장 > 연도 > 월" 폴더에 들어가요.
+type WordSet = {
+  id: string;
+  title: string;
+  words: Word[];
+  year?: number;
+  month?: number;
+};
 
 let tableReady: Promise<unknown> | null = null;
 function ensureTable() {
@@ -60,7 +67,16 @@ function cleanSets(list: unknown): WordSet[] {
       words.push({ en, ko });
       if (words.length >= MAX_WORDS) break;
     }
-    out.push({ id, title, words });
+    const year = Number(item?.year);
+    const month = Number(item?.month);
+    const inFolder =
+      Number.isInteger(year) &&
+      year >= 2000 &&
+      year <= 2100 &&
+      Number.isInteger(month) &&
+      month >= 1 &&
+      month <= 12;
+    out.push({ id, title, words, ...(inFolder ? { year, month } : {}) });
     if (out.length >= MAX_SETS) break;
   }
   return out;

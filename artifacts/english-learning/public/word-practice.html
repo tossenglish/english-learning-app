@@ -210,23 +210,23 @@
       /* set picker */
       .setbar {
         display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .setbar[hidden] {
+        display: none;
+      }
+      .crumbs {
+        display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.6rem;
-      }
-      .setbar label {
+        gap: 0.35rem;
         font-weight: 700;
-        font-size: 0.95rem;
       }
-      .setbar select {
-        min-height: 2.75rem;
-        max-width: 100%;
-        padding: 0.4rem 0.8rem;
-        border: 1.5px solid var(--line);
-        border-radius: 0.6rem;
-        background: var(--surface);
-        color: var(--ink);
-        font: 500 1rem var(--font-body);
+      .folders {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
 
       /* tabs */
@@ -707,10 +707,7 @@
         보세요.
       </p>
 
-      <div class="setbar" id="setbar" hidden>
-        <label for="setSel">단어 세트</label
-        ><select id="setSel"></select>
-      </div>
+      <nav class="setbar" id="setbar" aria-label="단어 폴더" hidden></nav>
 
       <div id="practice">
         <div class="tabs" role="tablist" id="tabs" aria-label="연습 방식"></div>
@@ -938,37 +935,135 @@
           }
           $("#editBtn").hidden =
             current !== MINE || (window.SharedWords && !SharedWords.canEdit);
-          $("#setSel").value = current;
           try {
             localStorage.setItem(SETKEY, current);
           } catch (e) {}
           updateCount();
         }
-        function buildSetBar() {
-          if (!SETS.length) return;
-          $("#setSel").innerHTML =
-            SETS.map(function (s) {
-              return (
-                '<option value="' +
-                esc(s.id) +
-                '">' +
-                esc(s.title || s.id) +
-                "</option>"
-              );
-            }).join("") +
-            '<option value="' +
-            MINE +
-            '">내 단어 (서버에 저장)</option>';
-          $("#setbar").hidden = false;
-          $("#setSel").onchange = function () {
-            applySet(this.value);
-            if (editing) {
-              closeEditor();
-            } else {
-              setMode(mode);
-            }
-          };
+        /* 폴더: [] 처음 → ["mock"] 모의고사단어장 → 연도 → 월 */
+        var path = [];
+        function inFolder(x) {
+          return !!(x.year && x.month);
         }
+        function uniqueDesc(list) {
+          return list
+            .filter(function (v, i) {
+              return list.indexOf(v) === i;
+            })
+            .sort(function (a, b) {
+              return b - a;
+            });
+        }
+        function folderBtn(to, label, count) {
+          return (
+            '<button type="button" class="btn small" data-path="' +
+            to +
+            '">📁 ' +
+            label +
+            " (" +
+            count +
+            ")</button>"
+          );
+        }
+        function setBtn(id, label) {
+          return (
+            '<button type="button" class="btn small" data-set="' +
+            esc(id) +
+            '" aria-pressed="' +
+            (String(id) === current) +
+            '">' +
+            esc(label) +
+            "</button>"
+          );
+        }
+        function renderSetBar() {
+          if (!SETS.length) return;
+          var mock = SETS.filter(inFolder),
+            html = "",
+            crumbs = "";
+          var inYear = mock.filter(function (x) {
+            return x.year === path[1];
+          });
+          if (!path.length) {
+            if (mock.length)
+              html += folderBtn("mock", "모의고사단어장", mock.length);
+            SETS.forEach(function (x) {
+              if (!inFolder(x)) html += setBtn(x.id, x.title || x.id);
+            });
+            html += setBtn(MINE, "내 단어 (서버에 저장)");
+          } else if (path.length === 1) {
+            uniqueDesc(
+              mock.map(function (x) {
+                return x.year;
+              }),
+            ).forEach(function (y) {
+              var n = mock.filter(function (x) {
+                return x.year === y;
+              }).length;
+              html += folderBtn("mock/" + y, y + "년", n);
+            });
+          } else if (path.length === 2) {
+            uniqueDesc(
+              inYear.map(function (x) {
+                return x.month;
+              }),
+            ).forEach(function (m) {
+              var n = inYear.filter(function (x) {
+                return x.month === m;
+              }).length;
+              html += folderBtn("mock/" + path[1] + "/" + m, m + "월", n);
+            });
+          } else {
+            inYear.forEach(function (x) {
+              if (x.month === path[2]) html += setBtn(x.id, x.title || x.id);
+            });
+          }
+          if (path.length) {
+            var names = ["모의고사단어장", path[1] + "년", path[2] + "월"];
+            crumbs =
+              '<div class="crumbs"><button type="button" class="btn small" data-path="">처음</button>';
+            path.forEach(function (_, i) {
+              crumbs +=
+                '<span aria-hidden="true">›</span><button type="button" class="btn small" data-path="' +
+                path.slice(0, i + 1).join("/") +
+                '">' +
+                names[i] +
+                "</button>";
+            });
+            crumbs += "</div>";
+          }
+          $("#setbar").innerHTML =
+            crumbs + '<div class="folders">' + html + "</div>";
+          $("#setbar").hidden = false;
+        }
+        function openFolderOfCurrent() {
+          path = [];
+          SETS.forEach(function (x) {
+            if (String(x.id) === current && inFolder(x))
+              path = ["mock", x.year, x.month];
+          });
+        }
+        $("#setbar").onclick = function (e) {
+          var b = e.target.closest("button");
+          if (!b) return;
+          if (b.hasAttribute("data-path")) {
+            var to = b.getAttribute("data-path");
+            path = to
+              ? to.split("/").map(function (v) {
+                  return v === "mock" ? v : Number(v);
+                })
+              : [];
+            renderSetBar();
+            return;
+          }
+          applySet(b.getAttribute("data-set"));
+          renderSetBar();
+          if (editing) {
+            closeEditor();
+          } else {
+            setMode(mode);
+          }
+        };
 
         /* ---------- shared result screen ---------- */
         function showResult(o) {
@@ -1675,7 +1770,6 @@
         }
 
         function init() {
-          buildSetBar();
           var want = null;
           try {
             want = new URLSearchParams(location.search).get("set");
@@ -1694,6 +1788,8 @@
           )
             want = SETS.length ? String(SETS[0].id) : MINE;
           applySet(want);
+          openFolderOfCurrent();
+          renderSetBar();
           setMode("learn");
         }
         syncFromServer(init);
