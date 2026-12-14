@@ -735,7 +735,7 @@
 
     <script src="flashcards/words.js"></script>
     <script src="shared-words.js"></script>
-    <script src="/api/word-sets.js"></script>
+    <script src="folder-browser.js"></script>
     <script>
       (function () {
         var SAMPLE = [
@@ -940,31 +940,17 @@
           } catch (e) {}
           updateCount();
         }
-        /* 폴더: [] 처음 → ["mock"] 모의고사단어장 → 연도 → 월 */
-        var path = [];
-        function inFolder(x) {
-          return !!(x.year && x.month);
-        }
-        function uniqueDesc(list) {
-          return list
-            .filter(function (v, i) {
-              return list.indexOf(v) === i;
-            })
-            .sort(function (a, b) {
-              return b - a;
-            });
-        }
-        function folderBtn(to, label, count) {
-          return (
-            '<button type="button" class="btn small" data-path="' +
-            to +
-            '">📁 ' +
-            label +
-            " (" +
-            count +
-            ")</button>"
-          );
-        }
+        /* 폴더: 최상위 > 상위 > 하위. 단어장은 하위 폴더 안에 있어요. */
+        var builtIn = SETS;
+        var folderNav = document.createElement("div"),
+          setList = document.createElement("div");
+        setList.className = "folders";
+        $("#setbar").append(folderNav, setList);
+        var library = FolderBrowser({
+          section: "words",
+          nav: folderNav,
+          onRender: renderSets,
+        });
         function setBtn(id, label) {
           return (
             '<button type="button" class="btn small" data-set="' +
@@ -976,93 +962,52 @@
             "</button>"
           );
         }
-        function renderSetBar() {
-          if (!SETS.length) return;
-          var mock = SETS.filter(inFolder),
-            html = "",
-            crumbs = "";
-          var inYear = mock.filter(function (x) {
-            return x.year === path[1];
-          });
-          if (!path.length) {
-            if (mock.length)
-              html += folderBtn("mock", "모의고사단어장", mock.length);
-            SETS.forEach(function (x) {
-              if (!inFolder(x)) html += setBtn(x.id, x.title || x.id);
-            });
+        function renderSets(items, folder) {
+          var html = items
+            .map(function (x) {
+              return setBtn(x.id, x.title);
+            })
+            .join("");
+          if (!folder) {
+            /* 서버에 단어장이 하나도 없으면 기본 단어장을 보여줘요. */
+            if (!library.state.items.length)
+              builtIn.forEach(function (x) {
+                html += setBtn(x.id, x.title || x.id);
+              });
             html += setBtn(MINE, "내 단어 (서버에 저장)");
-          } else if (path.length === 1) {
-            uniqueDesc(
-              mock.map(function (x) {
-                return x.year;
-              }),
-            ).forEach(function (y) {
-              var n = mock.filter(function (x) {
-                return x.year === y;
-              }).length;
-              html += folderBtn("mock/" + y, y + "년", n);
-            });
-          } else if (path.length === 2) {
-            uniqueDesc(
-              inYear.map(function (x) {
-                return x.month;
-              }),
-            ).forEach(function (m) {
-              var n = inYear.filter(function (x) {
-                return x.month === m;
-              }).length;
-              html += folderBtn("mock/" + path[1] + "/" + m, m + "월", n);
-            });
-          } else {
-            inYear.forEach(function (x) {
-              if (x.month === path[2]) html += setBtn(x.id, x.title || x.id);
-            });
           }
-          if (path.length) {
-            var names = ["모의고사단어장", path[1] + "년", path[2] + "월"];
-            crumbs =
-              '<div class="crumbs"><button type="button" class="btn small" data-path="">처음</button>';
-            path.forEach(function (_, i) {
-              crumbs +=
-                '<span aria-hidden="true">›</span><button type="button" class="btn small" data-path="' +
-                path.slice(0, i + 1).join("/") +
-                '">' +
-                names[i] +
-                "</button>";
-            });
-            crumbs += "</div>";
-          }
-          $("#setbar").innerHTML =
-            crumbs + '<div class="folders">' + html + "</div>";
+          setList.innerHTML = html;
           $("#setbar").hidden = false;
         }
         function openFolderOfCurrent() {
-          path = [];
-          SETS.forEach(function (x) {
-            if (String(x.id) === current && inFolder(x))
-              path = ["mock", x.year, x.month];
+          library.state.items.forEach(function (x) {
+            if (x.id === current) library.open(x.folderId);
           });
         }
-        $("#setbar").onclick = function (e) {
+        /* 서버 단어장은 고를 때 단어를 받아와요. */
+        var picked = 0;
+        async function choose(id) {
+          var ticket = ++picked;
+          var meta = library.state.items.find(function (x) {
+            return x.id === id;
+          });
+          if (meta) {
+            try {
+              var item = await library.getItem(id);
+              SETS = builtIn.concat({ id: id, words: item.data.words || [] });
+            } catch (e) {
+              alert(e.message);
+              return;
+            }
+          }
+          if (ticket !== picked) return; /* 그 사이 다른 단어장을 골랐으면 무시 */
+          applySet(id);
+          library.render();
+          setMode("learn");
+        }
+        setList.onclick = function (e) {
           var b = e.target.closest("button");
-          if (!b) return;
-          if (b.hasAttribute("data-path")) {
-            var to = b.getAttribute("data-path");
-            path = to
-              ? to.split("/").map(function (v) {
-                  return v === "mock" ? v : Number(v);
-                })
-              : [];
-            renderSetBar();
-            return;
-          }
-          applySet(b.getAttribute("data-set"));
-          renderSetBar();
-          if (editing) {
-            closeEditor();
-          } else {
-            setMode(mode);
-          }
+          if (b) choose(b.getAttribute("data-set"));
         };
 
         /* ---------- shared result screen ---------- */
@@ -1769,7 +1714,13 @@
           });
         }
 
-        function init() {
+        async function init() {
+          try {
+            await library.reload();
+          } catch (e) {
+            folderNav.textContent =
+              "단어장 목록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
+          }
           var want = null;
           try {
             want = new URLSearchParams(location.search).get("set");
@@ -1779,18 +1730,19 @@
               want = localStorage.getItem(SETKEY);
             } catch (e) {}
           }
+          var list = library.state.items.length ? library.state.items : builtIn;
           if (
             !want ||
             (want !== MINE &&
-              !SETS.some(function (s) {
+              !list.some(function (s) {
                 return String(s.id) === want;
               }))
           )
-            want = SETS.length ? String(SETS[0].id) : MINE;
-          applySet(want);
+            want = list.length ? String(list[0].id) : MINE;
+          await choose(want);
           openFolderOfCurrent();
-          renderSetBar();
-          setMode("learn");
+          library.render();
+          $("#setbar").hidden = false;
         }
         syncFromServer(init);
       })();
