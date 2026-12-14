@@ -1,11 +1,11 @@
 import { type AnyPgColumn, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-// TOSS BOOKS("books")와 단어 연습장("words")의 3단계 폴더와 자료
+// TOSS BOOKS("books")와 단어 연습장("words")의 4단계 폴더와 자료
 export const contentFoldersTable = pgTable("content_folders", {
   id: serial("id").primaryKey(),
   section: text("section").notNull(),
   parentId: integer("parent_id").references((): AnyPgColumn => contentFoldersTable.id, { onDelete: "restrict" }),
-  depth: integer("depth").notNull(), // 1 최상위, 2 상위, 3 하위
+  depth: integer("depth").notNull(), // 1 최상위, 2 상위, 3 하위, 4 최하위
   name: text("name").notNull(),
   position: integer("position").notNull().default(0),
 });

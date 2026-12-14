@@ -1,6 +1,6 @@
-/* TOSS BOOKS와 단어 연습장이 함께 쓰는 3단계 폴더 화면 */
+/* TOSS BOOKS와 단어 연습장이 함께 쓰는 4단계 폴더 화면 */
 (function () {
-  var LEVELS = ['최상위 폴더', '상위 폴더', '하위 폴더'];
+  var LEVELS = ['최상위 폴더', '상위 폴더', '하위 폴더', '최하위 폴더'];
 
   var style = document.createElement('style');
   style.textContent = [
@@ -69,7 +69,7 @@
       });
     }
     var leaves = function () {
-      return state.folders.filter(function (f) { return f.depth === 3; })
+      return state.folders.filter(function (f) { return f.depth >= 3; })
         .sort(function (a, b) { return pathName(a.id).localeCompare(pathName(b.id), 'ko', { numeric: true }); });
     };
 
@@ -141,7 +141,7 @@
     function adminBar(current) {
       var bar = el('div', { className: 'fb-admin' });
       var depth = current ? current.depth : 0;
-      if (depth < 3) {
+      if (depth < 4) {
         bar.appendChild(button('+ ' + LEVELS[depth] + ' 만들기', function () {
           var name = prompt('새 ' + LEVELS[depth] + ' 이름');
           if (name && name.trim()) change('POST', '/folders', { name: name, parentId: state.current });
@@ -161,7 +161,7 @@
           var parentId = current.parentId;
           if (await change('DELETE', url)) { state.current = parentId; render(); }
         }));
-        if (current.depth === 3 && state.items.some(function (i) { return i.folderId === current.id; })) {
+        if (current.depth >= 3 && state.items.some(function (i) { return i.folderId === current.id; })) {
           bar.appendChild(button('여러 개 옮기기', function () { moveItems(); }));
         }
       }

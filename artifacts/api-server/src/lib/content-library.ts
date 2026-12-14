@@ -2,7 +2,8 @@ import { contentFoldersTable, contentItemsTable, contentMigrationsTable, db, tos
 import { eq, sql } from "drizzle-orm";
 
 export type Section = "books" | "words";
-export const LEAF_DEPTH = 3;
+export const MAX_DEPTH = 4; // 폴더는 4단계까지
+export const ITEM_MIN_DEPTH = 3; // 자료는 3, 4단계 폴더에 저장
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Json = Record<string, unknown>;
