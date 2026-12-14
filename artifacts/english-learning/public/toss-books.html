@@ -226,19 +226,13 @@
     <div class="lib-head">
       <div>
         <h1>독서 프로그램</h1>
-        <p class="lead">책장을 만들어 책을 분류하고 읽어보세요</p>
+        <p class="lead">폴더를 골라 책을 읽어보세요</p>
         <p class="lib-status" id="libStatus">📚 책 목록을 불러오는 중...</p>
       </div>
     </div>
 
-    <!-- 책장 폴더 탭 -->
-    <div class="shelf-tabs" id="shelfTabs"></div>
-
-    <!-- 현재 선택된 책장 정보 & 관리 버튼 -->
-    <div class="shelf-bar">
-      <div class="shelf-current" id="shelfCurrentName"></div>
-      <div class="shelf-actions" id="shelfActions"></div>
-    </div>
+    <!-- 폴더 (최상위 > 상위 > 하위) -->
+    <div id="folderNav"></div>
 
     <div class="shelf" id="shelf"></div>
   </div>
@@ -247,12 +241,12 @@
 <!-- 직접 글 넣기 / PDF 추가 -->
 <section id="paste" class="view">
   <div class="paste-wrap">
-    <button class="btn back" data-go="library">← 책장으로</button>
+    <button class="btn back" data-go="library">← 목록으로</button>
     <h2>새 책 추가하기</h2>
     <div class="pdf-box">
       <input type="file" id="pdfFile" accept="application/pdf" hidden>
       <button type="button" class="btn on" id="pdfBtn">📄 PDF 파일 불러오기</button>
-      <span class="pdf-status" id="pdfStatus">PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.</span>
+      <span class="pdf-status" id="pdfStatus">PDF 파일을 올리면 본문을 자동으로 추출해 저장할 수 있어요.</span>
     </div>
     <div class="tip-row">
       <p class="tip">줄을 바꾸면 새 문단이 돼요. 줄 맨 앞에 <b># </b>을 붙이면 장 제목으로 보여요.</p>
@@ -261,17 +255,17 @@
     <div class="row-fields">
       <input id="pTitle" placeholder="책 제목">
       <input id="pAuthor" placeholder="지은이 / 출처 (선택)">
-      <select id="pShelf" class="field-select" title="저장할 책장 선택"></select>
+      <select id="pShelf" class="field-select" title="저장할 폴더 선택"></select>
     </div>
     <textarea id="pText" placeholder="PDF를 불러오거나 읽을 글을 직접 붙여넣으세요."></textarea>
-    <button id="pStart" class="primary" disabled>책장에 저장하고 바로 읽기</button>
+    <button id="pStart" class="primary" disabled>저장하고 바로 읽기</button>
   </div>
 </section>
 
 <!-- 리더 -->
 <section id="reader" class="view">
   <div class="r-top">
-    <button class="btn" id="rBack">← 책장</button>
+    <button class="btn" id="rBack">← 목록</button>
     <div class="r-title"><strong id="rTitle"></strong><span id="rSub"></span></div>
     <div class="r-tools">
       <select id="fontSelect" class="font-select" title="글씨체 선택">
@@ -301,18 +295,6 @@
   <p class="hint">좌우 페이지 여백을 클릭하거나 ← → 키로 넘길 수 있어요 · 단어를 누르면 발음과 영한사전이 열려요</p>
 </section>
 
-<!-- 책장 이동 모달 -->
-<div id="moveModal" class="modal-bg" role="dialog" aria-label="책장 이동">
-  <div class="modal-box">
-    <h3>책장 옮기기</h3>
-    <p class="modal-sub" id="moveBookTitle"></p>
-    <div class="shelf-pick-list" id="moveShelfList"></div>
-    <div class="modal-foot">
-      <button type="button" class="btn" id="moveCancelBtn">닫기</button>
-    </div>
-  </div>
-</div>
-
 <!-- 영한사전 팝업 -->
 <div id="dictPop" class="dict-pop" role="dialog" aria-label="영한사전">
   <div class="dict-head">
@@ -330,6 +312,7 @@
 </div>
 
 <script src="books.js"></script>
+<script src="folder-browser.js"></script>
 <script>
 (() => {
   if (window.pdfjsLib) {
@@ -348,177 +331,13 @@
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const book = $('#book'), L = $('#pageL'), R = $('#pageR'), M = $('#measure');
-  const DEFAULT_BOOKS = (Array.isArray(window.BOOKS) ? window.BOOKS : []).filter(b => b && b.text);
-
-  /* ---------- 서버(모든 학생 공용) 서재 데이터 ---------- */
-  // 책, 책장, 책-책장 연결 정보는 서버 DB에 저장되어 모든 기기에서 똑같이 보여요.
-  const shared = { books: [], shelves: [], bookShelfMap: {} };
-  let canEdit = false;   // 관리자만 true
-  let loaded = false;    // 서버에서 불러오기 성공 여부
+  /* ---------- 서버(모든 학생 공용) 서재: 폴더 안에 책을 한 권씩 저장 ---------- */
   const libStatus = $('#libStatus');
-
-  async function authHeaders(){
-    const headers = { 'Content-Type': 'application/json' };
-    try {
-      // 사이트 안(iframe)에서 열렸으면 부모 화면의 로그인 정보를 함께 보냄
-      const clerk = (window.parent && window.parent !== window && window.parent.Clerk) || window.Clerk;
-      const token = clerk && clerk.session ? await clerk.session.getToken() : null;
-      if (token) headers.Authorization = 'Bearer ' + token;
-    } catch(e){}
-    return headers;
-  }
-
-  async function loadShared(){
-    try {
-      const res = await fetch('/api/books', {
-        credentials: 'include',
-        cache: 'no-store',
-        headers: await authHeaders()
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      shared.books = Array.isArray(data.books) ? data.books : [];
-      shared.shelves = Array.isArray(data.shelves) ? data.shelves : [];
-      shared.bookShelfMap = data.bookShelfMap && typeof data.bookShelfMap === 'object' ? data.bookShelfMap : {};
-      canEdit = !!data.canEdit;
-      loaded = true;
-      libStatus.textContent = '';
-    } catch(e){
-      console.error('책 목록 불러오기 실패', e);
-      loaded = false;
-      libStatus.textContent = '⚠️ 책 목록을 서버에서 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
-    }
-  }
-
-  let saveQueue = Promise.resolve(true);
-  function saveShared(){
-    if (!canEdit) {
-      alert('책과 책장은 관리자 계정으로 로그인해야 추가·수정할 수 있어요.');
-      return Promise.resolve(false);
-    }
-    const body = JSON.stringify({
-      books: shared.books,
-      shelves: shared.shelves,
-      bookShelfMap: shared.bookShelfMap
-    });
-    saveQueue = saveQueue.then(async () => {
-      try {
-        const res = await fetch('/api/books', {
-          method: 'PUT',
-          credentials: 'include',
-          headers: await authHeaders(),
-          body
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return true;
-      } catch(e){
-        console.error('책 저장 실패', e);
-        alert('서버에 저장하지 못했어요. 인터넷 연결이나 로그인 상태를 확인해 주세요.');
-        return false;
-      }
-    });
-    return saveQueue;
-  }
-
-  // 예전에 이 브라우저(또는 books.js)에만 있던 책을 서버로 한 번 옮기기
-  async function migrateLocalOnce(){
-    if (!loaded || !canEdit) return;
-    if (shared.books.length || shared.shelves.length) return;
-
-    const localBooks = store.get('reading-custom-books') || [];
-    const localShelves = store.get('reading-shelves') || [];
-    const localMap = store.get('reading-book-shelves') || {};
-    const merged = [...localBooks];
-    DEFAULT_BOOKS.filter(b => b.custom).forEach(b => {
-      if (!merged.some(x => x.id === b.id)) merged.push(b);
-    });
-    if (!merged.length && !localShelves.length) return;
-
-    shared.books = merged;
-    shared.shelves = localShelves;
-    shared.bookShelfMap = localMap;
-    if (await saveShared()) {
-      alert(`기존 책 ${merged.length}권과 책장 ${localShelves.length}개를 서버로 옮겼어요.\n이제 모든 학생 화면에 보여요.`);
-    }
-  }
-
-  const getCustomBooks = () => shared.books;
-  const allBooks = () => {
-    const ids = new Set(shared.books.map(b => b.id));
-    return [...shared.books, ...DEFAULT_BOOKS.filter(b => !ids.has(b.id))];
-  };
-
-  /* ---------- 책장(폴더) 상태 관리 ---------- */
-  // shelves: [{ id: 'shelf-1', name: '초등 리딩' }, ...]
-  // bookShelfMap: { [bookId]: shelfId }
-  const getShelves = () => shared.shelves;
-  const getBookShelfMap = () => shared.bookShelfMap;
-
-  let activeShelf = 'ALL'; // 'ALL' | 'UNASSIGNED' | shelfId
-
-  function getBookShelfId(b){
-    const map = getBookShelfMap();
-    const sid = map[b.id] || b.shelfId || '';
-    if (!sid) return '';
-    return getShelves().some(s => s.id === sid) ? sid : '';
-  }
-
-  function assignBookToShelf(bookId, shelfId){
-    const map = getBookShelfMap();
-    if (!shelfId) delete map[bookId];
-    else map[bookId] = shelfId;
-
-    const target = shared.books.find(x => x.id === bookId);
-    if (target) target.shelfId = shelfId || '';
-    return saveShared();
-  }
-
-  function createShelf(){
-    if (!canEdit) { saveShared(); return null; }
-    const name = prompt('새 책장 이름을 입력하세요 (예: 초등 리딩, 중등 내신, 영문 원서)');
-    if (!name || !name.trim()) return null;
-    const trimmed = name.trim();
-    const shelves = getShelves();
-    if (shelves.some(s => s.name === trimmed)) {
-      alert('이미 같은 이름의 책장이 있습니다.');
-      return null;
-    }
-    const newShelf = { id: 'shelf-' + Date.now(), name: trimmed };
-    shelves.push(newShelf);
-    saveShared();
-    activeShelf = newShelf.id;
-    renderShelf();
-    return newShelf;
-  }
-
-  function renameCurrentShelf(){
-    const target = getShelves().find(s => s.id === activeShelf);
-    if (!target) return;
-    const nextName = prompt('새 책장 이름을 입력하세요:', target.name);
-    if (!nextName || !nextName.trim() || nextName.trim() === target.name) return;
-    target.name = nextName.trim();
-    saveShared();
-    renderShelf();
-  }
-
-  function deleteCurrentShelf(){
-    const shelves = getShelves();
-    const target = shelves.find(s => s.id === activeShelf);
-    if (!target) return;
-    if (!confirm(`'${target.name}' 책장을 삭제할까요?\n(책장 안에 있던 책들은 삭제되지 않고 '미분류'로 남습니다.)`)) return;
-
-    const removedId = activeShelf;
-    shared.shelves = shelves.filter(s => s.id !== removedId);
-    const map = getBookShelfMap();
-    Object.keys(map).forEach(bid => {
-      if (map[bid] === removedId) delete map[bid];
-    });
-    shared.books.forEach(b => { if (b.shelfId === removedId) b.shelfId = ''; });
-    saveShared();
-
-    activeShelf = 'ALL';
-    renderShelf();
-  }
+  const library = FolderBrowser({
+    section: 'books',
+    nav: $('#folderNav'),
+    onRender: renderShelf
+  });
 
   let cur = null, paras = [], offsets = [], pages = [], idx = 0, spread = false;
   let fs = store.get('reading-fs') || (innerWidth < 640 ? 18 : 20);
@@ -547,181 +366,48 @@
       .trim();
   }
 
-  /* ---------- 책장 이동 모달 ---------- */
-  const moveModal = $('#moveModal');
-  const moveBookTitle = $('#moveBookTitle');
-  const moveShelfList = $('#moveShelfList');
-  $('#moveCancelBtn').onclick = () => moveModal.classList.remove('open');
-  moveModal.addEventListener('click', e => {
-    if (e.target === moveModal) moveModal.classList.remove('open');
-  });
-
-  function openMoveModal(b){
-    const shelves = getShelves();
-    const curSid = getBookShelfId(b);
-    moveBookTitle.textContent = `「${b.title || '제목 없음'}」 책을 어느 책장에 넣을까요?`;
-    moveShelfList.innerHTML = '';
-
-    const options = [
-      { id: '', name: '📂 미분류 (책장 지정 안 함)' },
-      ...shelves.map(s => ({ id: s.id, name: `📚 ${s.name}` }))
-    ];
-
-    options.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'shelf-pick-item' + (curSid === opt.id ? ' current' : '');
-      btn.innerHTML = `<span>${escapeHtml(opt.name)}</span><span>${curSid === opt.id ? '현재 위치 ✓' : '선택'}</span>`;
-      btn.onclick = () => {
-        assignBookToShelf(b.id, opt.id);
-        moveModal.classList.remove('open');
-        renderShelf();
-      };
-      moveShelfList.appendChild(btn);
-    });
-
-    const newBtn = document.createElement('button');
-    newBtn.type = 'button';
-    newBtn.className = 'shelf-pick-item';
-    newBtn.style.borderStyle = 'dashed';
-    newBtn.style.color = 'var(--accent)';
-    newBtn.innerHTML = '<span>＋ 새 책장 만들어서 바로 넣기</span><span>생성</span>';
-    newBtn.onclick = () => {
-      const created = createShelf();
-      if (created) {
-        assignBookToShelf(b.id, created.id);
-        moveModal.classList.remove('open');
-        renderShelf();
-      }
-    };
-    moveShelfList.appendChild(newBtn);
-
-    moveModal.classList.add('open');
-  }
-
   /* ---------- 책장 렌더링 ---------- */
   function coverColor(s){
     let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360;
     return `hsl(${h} 42% 36%)`;
   }
-  function deleteCustomBook(id){
-    if (!confirm('이 책을 책장에서 삭제할까요?\n(모든 학생 화면에서 사라져요.)')) return;
-    shared.books = shared.books.filter(b => b.id !== id);
-    delete shared.bookShelfMap[id];
-    saveShared();
+  async function deleteCustomBook(id){
+    if (!confirm('이 책을 삭제할까요?\n(모든 학생 화면에서 사라져요.)')) return;
+    if (!(await library.deleteItem(id))) return;
     const prog = store.get('reading-progress') || {};
     delete prog[id];
     store.set('reading-progress', prog);
-    renderShelf();
   }
 
-  function renderShelf(){
-    const books = allBooks();
-    const shelves = getShelves();
-    if (activeShelf !== 'ALL' && activeShelf !== 'UNASSIGNED' && !shelves.some(s => s.id === activeShelf)) {
-      activeShelf = 'ALL';
+  async function openFromLibrary(meta){
+    libStatus.textContent = '📖 책을 여는 중...';
+    try {
+      const item = await library.getItem(meta.id);
+      libStatus.textContent = '';
+      openBook({ ...item.data, id: item.id, title: item.title });
+    } catch(e){
+      libStatus.textContent = '⚠️ ' + e.message;
     }
+  }
 
-    // 1. 상단 책장 탭 렌더링
-    const tabsEl = $('#shelfTabs');
-    tabsEl.innerHTML = '';
-
-    const unassignedCount = books.filter(b => !getBookShelfId(b)).length;
-    const tabItems = [
-      { id: 'ALL', label: '전체 책장', count: books.length },
-      ...shelves.map(s => ({
-        id: s.id,
-        label: s.name,
-        count: books.filter(b => getBookShelfId(b) === s.id).length
-      })),
-      ...(shelves.length > 0 ? [{ id: 'UNASSIGNED', label: '미분류', count: unassignedCount }] : [])
-    ];
-
-    tabItems.forEach(t => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tab-btn' + (activeShelf === t.id ? ' active' : '');
-      btn.innerHTML = `<span>${escapeHtml(t.label)}</span><span class="tab-cnt">${t.count}</span>`;
-      btn.onclick = () => { activeShelf = t.id; renderShelf(); };
-      tabsEl.appendChild(btn);
-    });
-
-    if (canEdit) {
-      const addShelfBtn = document.createElement('button');
-      addShelfBtn.type = 'button';
-      addShelfBtn.className = 'tab-add';
-      addShelfBtn.textContent = '+ 새 책장';
-      addShelfBtn.onclick = createShelf;
-      tabsEl.appendChild(addShelfBtn);
-    }
-
-    // 2. 현재 선택된 책장 헤더 & 관리 버튼
-    const curNameEl = $('#shelfCurrentName');
-    const actionsEl = $('#shelfActions');
-    actionsEl.innerHTML = '';
-
-    if (activeShelf === 'ALL') {
-      curNameEl.textContent = `📚 전체 책 (${books.length}권)`;
-    } else if (activeShelf === 'UNASSIGNED') {
-      curNameEl.textContent = `📂 미분류 책 (${unassignedCount}권)`;
-    } else {
-      const sObj = shelves.find(s => s.id === activeShelf);
-      const cnt = books.filter(b => getBookShelfId(b) === activeShelf).length;
-      curNameEl.textContent = `📖 ${sObj ? sObj.name : ''} (${cnt}권)`;
-
-      if (canEdit) {
-        const renameBtn = document.createElement('button');
-        renameBtn.type = 'button';
-        renameBtn.className = 'mini-btn';
-        renameBtn.textContent = '✏️ 이름 수정';
-        renameBtn.onclick = renameCurrentShelf;
-
-        const delShelfBtn = document.createElement('button');
-        delShelfBtn.type = 'button';
-        delShelfBtn.className = 'mini-btn danger';
-        delShelfBtn.textContent = '🗑️ 책장 삭제';
-        delShelfBtn.onclick = deleteCurrentShelf;
-
-        actionsEl.appendChild(renameBtn);
-        actionsEl.appendChild(delShelfBtn);
-      }
-    }
-
-    // 3. 책 목록 필터링 및 카드 렌더링
-    const filteredBooks = books.filter(b => {
-      const sid = getBookShelfId(b);
-      if (activeShelf === 'ALL') return true;
-      if (activeShelf === 'UNASSIGNED') return !sid;
-      return sid === activeShelf;
-    });
-
+  // 현재 폴더에 있는 책을 표지로 보여줘요.
+  function renderShelf(books, folder){
+    const canEdit = library.state.canEdit;
     const shelf = $('#shelf'); shelf.innerHTML = '';
     const prog = store.get('reading-progress') || {};
-    const shelfNameById = Object.fromEntries(shelves.map(s => [s.id, s.name]));
-    const serverIds = new Set(shared.books.map(b => b.id));
 
-    filteredBooks.forEach(b => {
+    books.forEach(b => {
       const btn = document.createElement('button');
       btn.className = 'card';
       btn.innerHTML = '<div class="cover"><span class="cover-title"></span></div><div class="meta"><strong></strong><span class="sub"></span><span class="prog"></span></div>';
-      const coverEl = btn.querySelector('.cover');
-      coverEl.style.setProperty('--c', coverColor(b.title || ''));
-      btn.querySelector('.cover-title').textContent = b.title || '제목 없음';
-      btn.querySelector('strong').textContent = b.title || '제목 없음';
+      btn.querySelector('.cover').style.setProperty('--c', coverColor(b.title || ''));
+      btn.querySelector('.cover-title').textContent = b.title;
+      btn.querySelector('strong').textContent = b.title;
       btn.querySelector('.sub').textContent = [b.author, b.level].filter(Boolean).join(' · ');
-
-      // '전체 책장' 보기일 때 어느 책장에 꽂혀있는지 표지에 뱃지 표시
-      const sid = getBookShelfId(b);
-      if (activeShelf === 'ALL' && sid && shelfNameById[sid]) {
-        const badge = document.createElement('span');
-        badge.className = 'cover-badge';
-        badge.textContent = shelfNameById[sid];
-        coverEl.appendChild(badge);
-      }
 
       const p = prog[b.id];
       if (p) btn.querySelector('.prog').textContent = p.pct >= 0.999 ? '다 읽었어요 ✓' : `${Math.round(p.pct * 100)}% · 이어 읽기`;
-      btn.onclick = () => openBook(b);
+      btn.onclick = () => openFromLibrary(b);
 
       // 우측 상단 관리 아이콘 (관리자에게만 보임)
       if (canEdit) {
@@ -730,26 +416,24 @@
 
         const moveBtn = document.createElement('span');
         moveBtn.className = 'tool-icon';
-        moveBtn.title = '다른 책장으로 옮기기';
+        moveBtn.title = '다른 폴더로 옮기기';
         moveBtn.textContent = '📁';
-        moveBtn.onclick = e => { e.stopPropagation(); openMoveModal(b); };
+        moveBtn.onclick = e => { e.stopPropagation(); library.moveItems([b.id]); };
         tools.appendChild(moveBtn);
 
-        if (serverIds.has(b.id)) {
-          const del = document.createElement('span');
-          del.className = 'tool-icon del';
-          del.title = '책 삭제';
-          del.textContent = '×';
-          del.onclick = e => { e.stopPropagation(); deleteCustomBook(b.id); };
-          tools.appendChild(del);
-        }
+        const del = document.createElement('span');
+        del.className = 'tool-icon del';
+        del.title = '책 삭제';
+        del.textContent = '×';
+        del.onclick = e => { e.stopPropagation(); deleteCustomBook(b.id); };
+        tools.appendChild(del);
         btn.appendChild(tools);
       }
       shelf.appendChild(btn);
     });
 
-    // 새 책 추가 카드 (관리자에게만 보임)
-    if (canEdit) {
+    // 새 책 추가 카드 (관리자가 하위 폴더에 있을 때)
+    if (canEdit && folder && folder.depth === 3) {
       const add = document.createElement('button');
       add.className = 'card';
       add.innerHTML = '<div class="cover add-cover">＋</div><div class="meta"><strong>새 책 추가 / PDF</strong><span class="sub">PDF 업로드 또는 글 붙여넣기</span></div>';
@@ -758,8 +442,8 @@
         $('#pAuthor').value = '';
         $('#pText').value = '';
         $('#pdfFile').value = '';
-        $('#pdfStatus').textContent = 'PDF 파일을 올리면 본문을 자동으로 추출해 책장에 저장할 수 있어요.';
-        populateShelfSelect();
+        $('#pdfStatus').textContent = 'PDF 파일을 올리면 본문을 자동으로 추출해 저장할 수 있어요.';
+        populateFolderSelect(folder.id);
         syncPaste();
         show('paste');
       };
@@ -767,14 +451,11 @@
     }
   }
 
-  function populateShelfSelect(){
+  function populateFolderSelect(selectedId){
     const sel = $('#pShelf');
-    const shelves = getShelves();
-    sel.innerHTML = '<option value="">책장 선택 (미분류)</option>' +
-      shelves.map(s => `<option value="${escapeHtml(s.id)}">📚 ${escapeHtml(s.name)}</option>`).join('');
-    if (activeShelf !== 'ALL' && activeShelf !== 'UNASSIGNED') {
-      sel.value = activeShelf;
-    }
+    sel.innerHTML = library.leaves()
+      .map(f => `<option value="${f.id}">📁 ${escapeHtml(library.pathName(f.id))}</option>`).join('');
+    sel.value = String(selectedId);
   }
 
   /* ---------- 새 책 추가 & PDF 정밀 추출 ---------- */
@@ -868,33 +549,24 @@
   pStart.onclick = async () => {
     const title = pTitle.value.trim() || '내가 추가한 책';
     const author = pAuthor.value.trim() || '직접 추가';
-    const shelfId = pShelf.value || '';
+    const folderId = Number(pShelf.value);
     const text = cleanSpacing(pText.value);
     if (!text) return;
 
-    const newBook = {
-      id: 'custom-' + Date.now(),
-      title,
-      author,
-      shelfId,
-      text,
-      custom: true
-    };
-    shared.books.unshift(newBook);
-    if (shelfId) shared.bookShelfMap[newBook.id] = shelfId;
+    const id = 'custom-' + Date.now();
+    const data = { author, text, custom: true };
 
     pStart.disabled = true;
     pStart.textContent = '서버에 저장하는 중...';
-    const ok = await saveShared();
-    pStart.textContent = '책장에 저장하고 바로 읽기';
-    syncPaste();
-
-    if (ok) {
-      openBook(newBook);
-    } else {
-      shared.books = shared.books.filter(b => b !== newBook);
-      delete shared.bookShelfMap[newBook.id];
+    try {
+      await library.saveItem(id, { folderId, title, data });
+      await library.reload().catch(() => {});
+      openBook({ ...data, id, title });
+    } catch(e){
+      alert('저장하지 못했어요. ' + e.message);
     }
+    pStart.textContent = '저장하고 바로 읽기';
+    syncPaste();
   };
 
   /* ---------- 텍스트 → 문단 ---------- */
@@ -1397,14 +1069,14 @@
   };
   if (synth) synth.getVoices();
 
-  $('#rBack').onclick = () => { stopSpeak(); closeDict(); renderShelf(); show('library'); };
+  $('#rBack').onclick = () => { stopSpeak(); closeDict(); library.render(); show('library'); };
 
-  // 처음 화면: books.js 책을 먼저 보여주고, 서버 데이터를 받아오면 다시 그림
-  renderShelf();
-  loadShared().then(async () => {
-    await migrateLocalOnce();
-    renderShelf();
-  });
+  library.reload()
+    .then(() => { libStatus.textContent = ''; })
+    .catch(e => {
+      console.error('책 목록 불러오기 실패', e);
+      libStatus.textContent = '⚠️ 책 목록을 서버에서 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+    });
 })();
 </script>
 </body>
