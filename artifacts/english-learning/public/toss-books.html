@@ -231,7 +231,7 @@
       </div>
     </div>
 
-    <!-- 폴더 (최상위 > 상위 > 하위) -->
+    <!-- 폴더 (최상위 > 상위 > 하위 > 최하위) -->
     <div id="folderNav"></div>
 
     <div class="shelf" id="shelf"></div>
@@ -432,8 +432,8 @@
       shelf.appendChild(btn);
     });
 
-    // 새 책 추가 카드 (관리자가 하위 폴더에 있을 때)
-    if (canEdit && folder && folder.depth === 3) {
+    // 새 책 추가 카드 (관리자가 3, 4단계 폴더에 있을 때)
+    if (canEdit && folder && folder.depth >= 3) {
       const add = document.createElement('button');
       add.className = 'card';
       add.innerHTML = '<div class="cover add-cover">＋</div><div class="meta"><strong>새 책 추가 / PDF</strong><span class="sub">PDF 업로드 또는 글 붙여넣기</span></div>';

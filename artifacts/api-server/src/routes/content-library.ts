@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 
 import { isAdmin } from "../lib/auth";
-import { ensureSection, LEAF_DEPTH, type Section } from "../lib/content-library";
+import { ensureSection, ITEM_MIN_DEPTH, MAX_DEPTH, type Section } from "../lib/content-library";
 
 const router: IRouter = Router();
 const MAX_WORDS = 2000;
@@ -63,7 +63,7 @@ async function findFolder(section: Section, value: unknown) {
 
 async function findLeaf(section: Section, value: unknown) {
   const folder = await findFolder(section, value);
-  if (folder.depth !== LEAF_DEPTH) throw new HttpError(400, "자료는 하위 폴더(3단계)에만 넣을 수 있어요.");
+  if (folder.depth < ITEM_MIN_DEPTH) throw new HttpError(400, "자료는 3단계나 4단계 폴더에만 넣을 수 있어요.");
   return folder;
 }
 
@@ -109,7 +109,7 @@ router.get("/library/:section/items/:id", handle(false, async (req, _res, sectio
 router.post("/library/:section/folders", handle(true, async (req, _res, section) => {
   const name = cleanName(req.body?.name);
   const parent = req.body?.parentId == null ? null : await findFolder(section, req.body.parentId);
-  if (parent && parent.depth >= LEAF_DEPTH) throw new HttpError(400, "폴더는 3단계까지만 만들 수 있어요.");
+  if (parent && parent.depth >= MAX_DEPTH) throw new HttpError(400, "폴더는 4단계까지만 만들 수 있어요.");
   const siblings = await assertNameFree(section, parent?.id ?? null, name);
   const [created] = await db
     .insert(folders)
@@ -139,7 +139,7 @@ router.patch("/library/:section/folders/:folderId", handle(true, async (req, _re
     });
   } else if (parentId !== undefined) {
     const parent = await findFolder(section, parentId);
-    // 같은 단계끼리만 이동하므로 3단계 구조가 깨지지 않아요.
+    // 같은 단계끼리만 이동하므로 폴더 단계가 깨지지 않아요.
     if (parent.depth !== folder.depth - 1) throw new HttpError(400, "한 단계 위의 폴더로만 옮길 수 있어요.");
     if (parent.id === folder.parentId) return { ok: true };
     const siblings = await assertNameFree(section, parent.id, folder.name);

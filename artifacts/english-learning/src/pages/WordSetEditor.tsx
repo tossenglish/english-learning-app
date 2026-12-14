@@ -28,7 +28,7 @@ interface Draft {
 }
 
 const BASE = "/api/library/words";
-const LEVELS = ["최상위 폴더", "상위 폴더", "하위 폴더"];
+const LEVELS = ["최상위 폴더", "상위 폴더", "하위 폴더", "최하위 폴더 (선택)"];
 const fieldStyle = { width: "100%", padding: "8px", fontSize: "16px" } as const;
 const labelStyle = { display: "block", fontWeight: "bold", marginBottom: "6px" } as const;
 const buttonStyle = (color: string) => ({
@@ -66,7 +66,7 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
 export default function WordSetEditor() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [sets, setSets] = useState<SetSummary[]>([]);
-  const [path, setPath] = useState<number[]>([]); // 고른 최상위, 상위, 하위 폴더
+  const [path, setPath] = useState<number[]>([]); // 고른 폴더 (1~4단계)
   const [draft, setDraft] = useState<Draft | null>(null);
   const [dirty, setDirty] = useState(false);
   const [canEdit, setCanEdit] = useState(true);
@@ -91,7 +91,7 @@ export default function WordSetEditor() {
     return out;
   };
 
-  const leafId = path.length === 3 ? path[2] : null;
+  const leafId = path.length >= 3 ? path[path.length - 1] : null;
   const setsHere = sets.filter((s) => s.folderId === leafId);
   const confirmLeave = () => !dirty || window.confirm("저장하지 않은 변경 내용이 있어요. 버릴까요?");
 
@@ -169,7 +169,7 @@ export default function WordSetEditor() {
   };
 
   const leaves = folders
-    .filter((f) => f.depth === 3)
+    .filter((f) => f.depth >= 3)
     .map((f) => ({
       id: f.id,
       name: pathOf(f.id).map((id) => folders.find((x) => x.id === id)!.name).join(" > "),
