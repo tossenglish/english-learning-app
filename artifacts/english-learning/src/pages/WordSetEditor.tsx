@@ -28,7 +28,7 @@ interface Draft {
 }
 
 const BASE = "/api/library/words";
-const LEVELS = ["최상위 폴더", "상위 폴더", "하위 폴더", "최하위 폴더 (선택)"];
+const SET_MIN_DEPTH = 3; // 단어장은 3단계 이하 폴더에만 담을 수 있어요
 const fieldStyle = { width: "100%", padding: "8px", fontSize: "16px" } as const;
 const labelStyle = { display: "block", fontWeight: "bold", marginBottom: "6px" } as const;
 const buttonStyle = (color: string) => ({
@@ -39,6 +39,20 @@ const buttonStyle = (color: string) => ({
   borderRadius: "6px",
   cursor: "pointer",
   fontWeight: "bold",
+});
+const rowStyle = (active: boolean, indent: number) => ({
+  display: "block",
+  width: "100%",
+  textAlign: "left" as const,
+  padding: "7px 8px",
+  paddingLeft: `${8 + indent * 14}px`,
+  background: active ? "#dbeafe" : "transparent",
+  color: "inherit",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer",
+  fontSize: "15px",
+  fontWeight: active ? "bold" : "normal",
 });
 
 // "영어|한글뜻" 줄바꿈 텍스트를 단어 목록으로
@@ -66,7 +80,8 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
 export default function WordSetEditor() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [sets, setSets] = useState<SetSummary[]>([]);
-  const [path, setPath] = useState<number[]>([]); // 고른 폴더 (1~4단계)
+  const [expanded, setExpanded] = useState<number[]>([]); // 펼쳐진 폴더
+  const [selectedFolderId, setSelectedFolderId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [dirty, setDirty] = useState(false);
   const [canEdit, setCanEdit] = useState(true);
@@ -83,35 +98,40 @@ export default function WordSetEditor() {
     load().catch((e) => setStatus(`오류: ${e.message}`));
   }, []);
 
-  const pathOf = (folderId: number | null) => {
-    const out: number[] = [];
+  const confirmLeave = () => !dirty || window.confirm("저장하지 않은 변경 내용이 있어요. 버릴까요?");
+  const childrenOf = (parentId: number | null) => folders.filter((f) => f.parentId === parentId);
+
+  // 폴더 경로를 "A > B > C" 형태로
+  const pathText = (folderId: number | null) => {
+    const names: string[] = [];
     for (let f = folders.find((x) => x.id === folderId); f; f = folders.find((x) => x.id === f!.parentId)) {
-      out.unshift(f.id);
+      names.unshift(f.name);
     }
-    return out;
+    return names.join(" > ");
   };
 
-  const leafId = path.length >= 3 ? path[path.length - 1] : null;
-  const setsHere = sets.filter((s) => s.folderId === leafId);
-  const confirmLeave = () => !dirty || window.confirm("저장하지 않은 변경 내용이 있어요. 버릴까요?");
-
-  const choosePath = (level: number, value: string) => {
-    const next = value ? [...path.slice(0, level), Number(value)] : path.slice(0, level);
-    setPath(next);
+  const clickFolder = (folder: Folder) => {
+    const isOpen = expanded.includes(folder.id);
+    if (selectedFolderId === folder.id) {
+      // 이미 고른 폴더를 다시 누르면 접기/펼치기만
+      setExpanded(isOpen ? expanded.filter((id) => id !== folder.id) : [...expanded, folder.id]);
+      return;
+    }
+    if (!confirmLeave()) return;
+    setSelectedFolderId(folder.id);
+    if (!isOpen) setExpanded([...expanded, folder.id]);
+    setDraft(null);
+    setDirty(false);
     setStatus("");
   };
 
   const openSet = async (id: string) => {
-    if (!confirmLeave()) return;
-    if (!id) {
-      setDraft(null);
-      setDirty(false);
-      return;
-    }
+    if (draft?.id === id || !confirmLeave()) return;
     try {
       const item = await request<{ id: string; title: string; folderId: number; data: { words?: WordItem[] } }>(
         `${BASE}/items/${encodeURIComponent(id)}`,
       );
+      setSelectedFolderId(item.folderId);
       setDraft({
         id: item.id,
         title: item.title,
@@ -125,9 +145,10 @@ export default function WordSetEditor() {
     }
   };
 
-  const addSet = () => {
-    if (!leafId || !confirmLeave()) return;
-    setDraft({ id: `set-${Date.now()}`, title: "새 단어장", folderId: leafId, rawText: "" });
+  const addSet = (folderId: number) => {
+    if (!confirmLeave()) return;
+    setSelectedFolderId(folderId);
+    setDraft({ id: `set-${Date.now()}`, title: "새 단어장", folderId, rawText: "" });
     setDirty(true);
     setStatus("편집한 뒤 [저장하기]를 눌러주세요.");
   };
@@ -148,7 +169,6 @@ export default function WordSetEditor() {
       });
       setDirty(false);
       await load();
-      setPath(pathOf(draft.folderId));
       setStatus(`저장 완료! (단어 ${result.wordCount}개)`);
     } catch (e) {
       setStatus(`오류: ${(e as Error).message}`);
@@ -168,16 +188,47 @@ export default function WordSetEditor() {
     }
   };
 
-  const leaves = folders
-    .filter((f) => f.depth >= 3)
-    .map((f) => ({
-      id: f.id,
-      name: pathOf(f.id).map((id) => folders.find((x) => x.id === id)!.name).join(" > "),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
+  const renderFolder = (folder: Folder) => {
+    const kids = childrenOf(folder.id);
+    const holdsSets = folder.depth >= SET_MIN_DEPTH;
+    const folderSets = holdsSets ? sets.filter((s) => s.folderId === folder.id) : [];
+    const open = expanded.includes(folder.id);
+    const arrow = kids.length || holdsSets ? (open ? "▾" : "▸") : "•";
+
+    return (
+      <li key={folder.id}>
+        <button
+          onClick={() => clickFolder(folder)}
+          style={rowStyle(selectedFolderId === folder.id && !draft, folder.depth - 1)}
+        >
+          {arrow} 📁 {folder.name}
+          {holdsSets && <span style={{ color: "#6b7280", fontWeight: "normal" }}> ({folderSets.length})</span>}
+        </button>
+        {open && (
+          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {kids.map(renderFolder)}
+            {folderSets.map((s) => (
+              <li key={s.id}>
+                <button onClick={() => openSet(s.id)} style={rowStyle(draft?.id === s.id, folder.depth)}>
+                  📄 {s.title} <span style={{ color: "#6b7280", fontWeight: "normal" }}>({s.wordCount})</span>
+                </button>
+              </li>
+            ))}
+            {holdsSets && canEdit && (
+              <li>
+                <button onClick={() => addSet(folder.id)} style={{ ...rowStyle(false, folder.depth), color: "#059669" }}>
+                  + 새 단어장
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+      </li>
+    );
+  };
 
   return (
-    <div style={{ maxWidth: "760px", margin: "40px auto", padding: "20px" }}>
+    <div style={{ maxWidth: "980px", margin: "40px auto", padding: "20px" }}>
       <h2>단어장 관리 및 직접 편집</h2>
       <p style={{ marginTop: "6px", fontSize: "14px" }}>
         폴더 만들기·이름 변경·이동은 <b>단어 연습장</b> 메뉴에서 할 수 있어요.
@@ -189,96 +240,81 @@ export default function WordSetEditor() {
         </p>
       )}
 
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "16px 0" }}>
-        {LEVELS.map((label, level) => (
-          <label key={label} style={{ flex: "1 1 180px" }}>
-            <span style={labelStyle}>{label}</span>
-            <select
-              value={path[level] ?? ""}
-              disabled={level > path.length}
-              onChange={(e) => choosePath(level, e.target.value)}
-              style={fieldStyle}
-            >
-              <option value="">선택</option>
-              {level <= path.length &&
-                folders
-                  .filter((f) => f.parentId === (level === 0 ? null : path[level - 1]))
-                  .map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-            </select>
-          </label>
-        ))}
+      <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", marginTop: "16px", alignItems: "flex-start" }}>
+        {/* 왼쪽: 폴더 트리 + 단어장 목록 */}
+        <nav
+          aria-label="폴더와 단어장"
+          style={{
+            flex: "1 1 260px",
+            maxHeight: "70vh",
+            overflowY: "auto",
+            border: "1px solid #d1d5db",
+            borderRadius: "8px",
+            padding: "8px",
+          }}
+        >
+          {folders.length === 0 ? (
+            <p style={{ padding: "8px", color: "#6b7280" }}>폴더가 없어요.</p>
+          ) : (
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{childrenOf(null).map(renderFolder)}</ul>
+          )}
+        </nav>
+
+        {/* 오른쪽: 편집 영역 */}
+        <section style={{ flex: "2 1 400px", minWidth: 0 }}>
+          {!draft ? (
+            <p style={{ color: "#6b7280", padding: "12px 0" }}>
+              {selectedFolderId
+                ? `${pathText(selectedFolderId)} — 단어장을 고르거나 "+ 새 단어장"을 눌러주세요.`
+                : "왼쪽에서 폴더를 열어 단어장을 선택하세요."}
+            </p>
+          ) : (
+            <>
+              <p style={{ fontSize: "14px", color: "#4b5563", marginBottom: "12px" }}>
+                📁 {pathText(draft.folderId)}
+              </p>
+
+              <div style={{ marginBottom: "16px" }}>
+                <label style={labelStyle}>단어장 제목</label>
+                <input
+                  type="text"
+                  value={draft.title}
+                  onChange={(e) => edit({ title: e.target.value })}
+                  style={fieldStyle}
+                />
+              </div>
+
+              <div style={{ marginBottom: "16px" }}>
+                <label style={labelStyle}>단어 목록 (한 줄에 하나씩 &quot;영어|뜻&quot; 형식)</label>
+                <textarea
+                  rows={15}
+                  value={draft.rawText}
+                  onChange={(e) => edit({ rawText: e.target.value })}
+                  placeholder={"apple|사과\nbanana|바나나"}
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    fontSize: "15px",
+                    lineHeight: "1.6",
+                    fontFamily: "monospace",
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button onClick={save} style={buttonStyle("#2563eb")}>
+                  저장하기
+                </button>
+                <button onClick={remove} style={buttonStyle("#ef4444")}>
+                  삭제
+                </button>
+              </div>
+            </>
+          )}
+
+          {status && <p style={{ marginTop: "14px", fontWeight: "bold", color: "#16a34a" }}>{status}</p>}
+        </section>
       </div>
-
-      {leafId && (
-        <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
-          <select
-            aria-label="편집할 단어장"
-            value={setsHere.some((s) => s.id === draft?.id) ? draft!.id : ""}
-            onChange={(e) => openSet(e.target.value)}
-            style={{ ...fieldStyle, flex: 1 }}
-          >
-            <option value="">이 폴더의 단어장 {setsHere.length}개 중에서 선택</option>
-            {setsHere.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title} ({s.wordCount}단어)
-              </option>
-            ))}
-          </select>
-          <button onClick={addSet} style={buttonStyle("#10b981")}>
-            + 새 단어장
-          </button>
-        </div>
-      )}
-
-      {draft && (
-        <>
-          <div style={{ marginBottom: "16px" }}>
-            <label style={labelStyle}>저장할 폴더</label>
-            <select
-              value={draft.folderId ?? ""}
-              onChange={(e) => edit({ folderId: Number(e.target.value) })}
-              style={fieldStyle}
-            >
-              {leaves.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div style={{ marginBottom: "16px" }}>
-            <label style={labelStyle}>단어장 제목</label>
-            <input type="text" value={draft.title} onChange={(e) => edit({ title: e.target.value })} style={fieldStyle} />
-          </div>
-
-          <div style={{ marginBottom: "16px" }}>
-            <label style={labelStyle}>단어 목록 (한 줄에 하나씩 &quot;영어|뜻&quot; 형식)</label>
-            <textarea
-              rows={15}
-              value={draft.rawText}
-              onChange={(e) => edit({ rawText: e.target.value })}
-              placeholder={"apple|사과\nbanana|바나나"}
-              style={{ width: "100%", padding: "12px", fontSize: "15px", lineHeight: "1.6", fontFamily: "monospace" }}
-            />
-          </div>
-
-          <div style={{ display: "flex", gap: "8px" }}>
-            <button onClick={save} style={buttonStyle("#2563eb")}>
-              저장하기
-            </button>
-            <button onClick={remove} style={buttonStyle("#ef4444")}>
-              삭제
-            </button>
-          </div>
-        </>
-      )}
-
-      {status && <p style={{ marginTop: "14px", fontWeight: "bold", color: "#16a34a" }}>{status}</p>}
     </div>
   );
 }
