@@ -39,15 +39,15 @@
 :root {
   --background: 44 61% 95%;
   --foreground: 167 31% 20%;
-  --border: 40 36% 83%;
-  --input: 40 36% 83%;
+  --border: 40 34% 84%;
+  --input: 40 34% 84%;
   --ring: 8 69% 59%;
   --card: 47 74% 99%;
   --card-foreground: 167 31% 20%;
-  --card-border: 40 36% 83%;
+  --card-border: 40 34% 84%;
   --popover: 47 74% 99%;
   --popover-foreground: 167 31% 20%;
-  --popover-border: 40 36% 83%;
+  --popover-border: 40 34% 84%;
   --primary: 167 35% 29%;
   --primary-foreground: 47 74% 99%;
   --secondary: 151 39% 86%;
@@ -74,10 +74,10 @@
   --app-font-sans: 'Nunito', 'Noto Sans KR', sans-serif;
   --app-font-mono: 'Space Mono', monospace;
   --radius: 1rem;
-  --elevate-1: rgba(48, 42, 32, .06);
-  --elevate-2: rgba(48, 42, 32, .1);
-  --shadow-sm: 0 5px 16px rgba(49, 42, 29, .06);
-  --shadow-md: 0 14px 36px rgba(49, 42, 29, .1);
+  --elevate-1: rgba(48, 42, 32, .05);
+  --elevate-2: rgba(48, 42, 32, .09);
+  --shadow-sm: 0 2px 6px rgba(28, 61, 53, .04), 0 10px 24px -6px rgba(49, 42, 29, .08);
+  --shadow-md: 0 6px 14px -4px rgba(28, 61, 53, .06), 0 20px 44px -12px rgba(49, 42, 29, .14);
 }
 
 .dark {
@@ -116,6 +116,8 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
     min-width: 320px;
+    background-image: radial-gradient(at 0% 0%, hsl(47 70% 98% / .7) 0px, transparent 50%),
+                      radial-gradient(at 100% 100%, hsl(151 35% 90% / .35) 0px, transparent 55%);
   }
   button, a { -webkit-tap-highlight-color: transparent; }
   button:focus-visible, a:focus-visible { outline: 3px solid hsl(var(--ring) / .4); outline-offset: 3px; }
@@ -137,13 +139,22 @@
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: .03;
+  opacity: .028;
   z-index: 50;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
-.card-lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.card-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: hsl(var(--accent) / .42); }
-.storybook-panel { background: linear-gradient(145deg, #315f55 0%, #3f7567 58%, #548773 100%); }
+.card-lift {
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s cubic-bezier(.2,.8,.2,1), border-color .24s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: hsl(var(--accent) / .38);
+}
+.storybook-panel {
+  background: linear-gradient(145deg, #2B554C 0%, #386B5E 55%, #4C7E6B 100%);
+  box-shadow: 0 16px 36px -14px rgba(28, 61, 53, .28), inset 0 1px rgba(255,255,255,.12);
+}
 .mascot-art { filter: drop-shadow(0 14px 18px rgba(49, 74, 59, .15)); }
 .mascot-bob { animation: float-soft 4.6s ease-in-out infinite; transform-origin: center bottom; }
 .persian-cat-stage { position: relative; flex: none; }
@@ -176,8 +187,13 @@
   .persian-cat-stage--practice { width: 105px; height: 68px; }
 }
 .paper-card { box-shadow: 0 9px 24px rgba(82, 73, 46, .07), inset 0 1px rgba(255,255,255,.65); }
-.button-pop { transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
-.button-pop:hover { transform: translateY(-2px); box-shadow: 0 8px 18px hsl(var(--accent) / .18); }
+.button-pop {
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), background-color .2s ease, box-shadow .2s ease;
+}
+.button-pop:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -6px hsl(var(--primary) / .28);
+}
 .button-pop:active { transform: translateY(0); }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { scrollbar-width: none; }

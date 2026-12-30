@@ -392,40 +392,43 @@ function AccountControl() {
   const name = user?.firstName || user?.emailAddresses[0]?.emailAddress?.split('@')[0] || '학습자';
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       {isAdmin && (
-        <>
+        <div className="flex items-center gap-1 border-r border-[hsl(var(--border))] pr-2">
           <Link
             href="/admin"
             data-testid="link-admin-upload"
-            className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
+            className="whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
           >
             관리자
           </Link>
           <Link
             href="/quiz-admin"
             data-testid="link-quiz-admin"
-            className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
+            className="whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
           >
             퀴즈 출제
           </Link>
           <Link
             href="/word-editor"
             data-testid="link-word-editor"
-            className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
+            className="whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold text-[hsl(var(--accent))] transition-colors hover:bg-[hsl(var(--muted))]"
           >
             단어 편집
           </Link>
-        </>
+        </div>
       )}
-      <span className="hidden text-xs font-semibold text-[hsl(var(--muted-foreground))] sm:inline" data-testid="text-account-name">
+      <span
+        className="hidden whitespace-nowrap text-xs font-semibold text-[hsl(var(--muted-foreground))] lg:inline"
+        data-testid="text-account-name"
+      >
         {name}
       </span>
       <button
         type="button"
         onClick={() => signOut({ redirectUrl: basePath || '/' })}
         data-testid="button-sign-out"
-        className="rounded-lg px-2.5 py-2 text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
+        className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
       >
         로그아웃
       </button>
@@ -517,19 +520,19 @@ function Shell({ children, level, onLevelChange }: { children: ReactNode; level:
     <div className="grain flex min-h-[100dvh] bg-[hsl(var(--background))]">
       <Sidebar location={location} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[hsl(var(--border)/.75)] bg-[hsl(var(--background)/.88)] px-5 backdrop-blur-md sm:px-8 lg:px-12">
-          <div className="md:hidden"><Logo /></div>
-          <div className="hidden items-center gap-2 text-[42px] leading-none text-[hsl(var(--muted-foreground))] md:flex">
-            <span className="h-2 w-2 rounded-full bg-[hsl(var(--accent))]" />
-            일곡동 영어맛집
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-[hsl(var(--border)/.75)] bg-[hsl(var(--background)/.9)] px-4 backdrop-blur-md sm:px-8 lg:px-12">
+          <div className="shrink-0 md:hidden"><Logo /></div>
+          <div className="hidden items-center gap-2.5 whitespace-nowrap text-lg font-extrabold tracking-[-0.02em] text-[hsl(var(--foreground))] md:flex">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[hsl(var(--accent))]" />
+            <span>일곡동 영어맛집</span>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setLevelOpen((open) => !open)}
                 data-testid="button-level-menu"
-                className="button-pop flex items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-xs font-bold text-[hsl(var(--foreground))]"
+                className="button-pop flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1.5 text-xs font-bold text-[hsl(var(--foreground))]"
                 aria-expanded={levelOpen}
               >
                 <span className="hidden sm:inline">{level}</span>
