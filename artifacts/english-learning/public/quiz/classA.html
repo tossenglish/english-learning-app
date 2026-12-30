@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26-3-20</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --accent: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --success-bg: #f0fdf4;
+    --success-border: #86efac;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-border: #fca5a5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 20px 24px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-title h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+  .header-title p {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    opacity: 0.9;
+  }
+  .mode-switch {
+    display: flex;
+    background: rgba(255,255,255,0.16);
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 20px auto 60px;
+    padding: 0 16px;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-group, .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .pill-btn:hover { background: #f8fafc; }
+  .pill-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { opacity: 0.92; }
+  .btn-warn {
+    background: #d97706;
+    color: #fff;
+    border-color: #d97706;
+  }
+  .btn-warn:hover { background: #b45309; }
+  .btn-danger {
+    background: #fff;
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+  .btn-danger:hover { background: var(--danger-bg); }
+  .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+  .score-badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  /* Reading Passage Card */
+  .passage-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .passage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .passage-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .passage-body {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 18px;
+    white-space: pre-line;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #1e293b;
+  }
+  .passage-body.collapsed {
+    display: none;
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s;
+  }
+  .q-card.correct {
+    border-color: var(--success-border);
+    background: #fcfffd;
+  }
+  .q-card.wrong {
+    border-color: var(--danger-border);
+  }
+  .q-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .q-num {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .q-type-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .q-type-tag.mc {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .q-part-tag {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .q-question {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 6px 0 10px;
+    color: var(--text);
+  }
+  .q-ko-hint {
+    font-size: 0.9rem;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  /* Short Answer Input */
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .answer-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.96rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .answer-input:focus {
+    border-color: var(--primary);
+  }
+
+  /* Multiple Choice Options */
+  .mc-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .mc-option:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+  .mc-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    font-weight: 600;
+  }
+  .mc-option.correct-choice {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+    font-weight: 700;
+  }
+  .mc-option.wrong-choice {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .mc-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Feedback Box */
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .feedback-box.correct {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: #14532d;
+  }
+  .feedback-box.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: #7f1d1d;
+  }
+  .feedback-status {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* Edit Mode Inputs */
+  .edit-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .edit-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .edit-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .edit-row-2, .edit-row-3 { grid-template-columns: 1fr; }
+  }
+  .field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .edit-input, .edit-select, .edit-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .edit-textarea {
+    min-height: 140px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .mc-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .mc-edit-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 1.15rem; }
+  .modal textarea {
+    width: 100%;
+    height: 240px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, "Malgun Gothic", monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .guide-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.83rem;
+    color: #334155;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .guide-box code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+  /* Library (question set) bar */
+  .library-bar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .library-label {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .library-select {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    background: #fff;
+  }
+  .library-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .save-status {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .set-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .set-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 0.88rem;
+  }
+  .set-item.active { border-color: var(--accent); background: #f0fdfa; }
+  .set-item .set-name { flex: 1; font-weight: 600; }
+  .set-item .set-meta { color: var(--muted); font-size: 0.78rem; }
+  .bottom-add-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1 id="headerTitle">The Quebec Winter Carnival 독해 퀴즈</h1>
+      <p id="headerSub">지문을 읽고 단답형 및 객관식 문제를 풀어보세요. 상단 버튼으로 일괄 및 개별 편집이 가능합니다.</p>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnSolveMode" onclick="setMode('solve')">학생 풀이 모드</button>
+      <button class="mode-btn" id="btnEditMode" onclick="setMode('edit')">문제 편집 모드</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Question Set Library -->
+  <div class="library-bar" id="libraryBar"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar" id="toolbar"></div>
+
+  <!-- Reading Passage -->
+  <div id="passageContainer"></div>
+
+  <!-- Questions List -->
+  <div id="questionsContainer"></div>
+
+  <!-- Bottom Add Bar (Edit Mode) -->
+  <div id="bottomAddBar" class="bottom-add-bar" style="display:none;">
+    <button class="btn btn-primary" onclick="addQuestion('short')">+ 새 단답형 문제 추가</button>
+    <button class="btn btn-accent" onclick="addQuestion('mc')">+ 새 객관식 문제 추가</button>
+    <button class="btn btn-warn" onclick="openBatchModal('pipe')">📋 일괄 텍스트 편집 / 붙여넣기</button>
+  </div>
+</div>
+
+<!-- Batch Edit / Backup Modal -->
+<div class="modal-backdrop" id="ioModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">일괄 편집 및 데이터 백업</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕ 닫기</button>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabPipe" onclick="switchModalTab('pipe')">📋 일괄 텍스트 편집 (| 구분자)</button>
+      <button class="tab-btn" id="tabPassage" onclick="switchModalTab('passage')">📖 지문 &amp; 제목 일괄 설정</button>
+      <button class="tab-btn" id="tabJson" onclick="switchModalTab('json')">💾 JSON 전체 백업</button>
+      <button class="tab-btn" id="tabSets" onclick="switchModalTab('sets')">📚 문제모음 관리</button>
+    </div>
+
+    <!-- Tab 4: Question Set Management -->
+    <div id="paneSets" style="display:none;">
+      <div class="guide-box">
+        이 브라우저에 저장된 모든 문제모음입니다. 편집 내용은 <b>자동 저장</b>됩니다.<br>
+        다른 컴퓨터로 옮기거나 안전하게 보관하려면 <b>전체 파일로 저장(.json)</b> 후, 다른 곳에서 <b>파일에서 불러오기</b>를 사용하세요.
+      </div>
+      <div class="set-list" id="setList"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="createSet()">+ 새 문제모음</button>
+          <button class="btn btn-sm" onclick="duplicateSet()">현재 모음 복제</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="exportCurrentSetFile()">현재 모음만 파일로 저장</button>
+          <button class="btn btn-sm btn-accent" onclick="exportLibraryFile()">전체 파일로 저장 (.json)</button>
+          <button class="btn btn-sm btn-warn" onclick="document.getElementById('importFileInput').click()">파일에서 불러오기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 1: Pipe Delimited Bulk Edit -->
+    <div id="panePipe">
+      <div class="guide-box">
+        <b>한 줄에 한 문제씩</b> 파이프(<code>|</code>)로 구분하여 입력하거나 수정하세요. 엑셀/메모장에서 복사해 붙여넣을 수 있습니다.<br>
+        • <b>단답형 양식:</b> <code>영어문제 | 영어정답 | 한글해설 | 질문해석(선택) | 파트명(선택)</code><br>
+        • <b>객관식 양식:</b> <code>[객관식] 영어문제 | 보기1 // 보기2 // 보기3 // 보기4 | 정답번호(1~4) | 한글해설 | 질문해석(선택) | 파트명(선택)</code>
+      </div>
+      <textarea id="pipeTextarea" placeholder="여기에 문제를 입력하거나 붙여넣으세요..."></textarea>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="loadCurrentToPipe()">현재 문항 불러오기</button>
+          <button class="btn btn-sm" onclick="insertSamplePipe()">입력 예시 보기</button>
+          <button class="btn btn-sm" onclick="copyPipeText()">텍스트 복사</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="applyPipeText('append')">기존 문제 뒤에 추가</button>
+          <button class="btn btn-primary" onclick="applyPipeText('replace')">전체 교체 적용</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Passage & Header Bulk Edit -->
+    <div id="panePassage" style="display:none;">
+      <div class="edit-grid">
+        <div class="edit-row-2">
+          <div>
+            <label class="field-label">퀴즈 상단 제목</label>
+            <input class="edit-input" id="modalTitleInput">
+          </div>
+          <div>
+            <label class="field-label">퀴즈 부제목</label>
+            <input class="edit-input" id="modalSubInput">
+          </div>
+        </div>
+        <div>
+          <label class="field-label">지문 박스 제목</label>
+          <input class="edit-input" id="modalPassageTitleInput">
+        </div>
+        <div>
+          <label class="field-label">제시 지문 (Reading Passage) 전체 내용</label>
+          <textarea id="modalPassageTextInput" style="height:210px; font-family:inherit;"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="applyPassageModal()">지문 및 제목 일괄 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: JSON Backup -->
+    <div id="paneJson" style="display:none;">
+      <div class="guide-box">
+        지문과 모든 문항 설정이 포함된 원본 백업 데이터입니다. 다른 기기로 옮기거나 파일로 보관할 때 사용하세요.
+      </div>
+      <textarea id="ioTextarea"></textarea>
+      <div class="modal-actions">
+        <button class="btn" onclick="copyJson()">JSON 전체 복사</button>
+        <button class="btn btn-accent" onclick="importJson()">JSON 가져오기 적용</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importFromFile(this)">
+
+<script>window.__STUDENT_MODE__ = true; window.__STUDENT_DATA__ = {"title":"26-3-20","subtitle":"","showPassage":true,"passageTitle":"","passageText":"There  is  simply  no  better  way  to  influence  or  stir  an audience — instantly, powerfully, authentically — than by opening up to them with a personal story or anecdote. To be clear: I’m not saying you need to tell them long stories about your family vacations or show them baby pictures from the stage. I’m saying that you can share a key biographical detail, or an   emotion   that   you’re   feeling   in   the   moment,   or   a self­deprecating joke. It is a tried­and­tested way of bonding with an audience of strangers — and of laying the groundwork for  you  to  then  persuade  them.  The  harsh  reality  is  that people  won’t  bond  with  your  arguments  in  a  vacuum,  but they will, says speech coach Bas van den Beld, “bond with you” — the  person  making  those  arguments.  By  sharing  a revealing  story  or  a  personal  flaw,  you  allow  audience members a way to identify with you.","questions":[{"id":1,"type":"mc","part":"독해/주제","question":"What is the most effective way to influence or stir an audience according to the passage?","koQuestion":"지문에 따르면 청중에게 영향을 주거나 마음을 움직이는 가장 효과적인 방법은 무엇인가?","options":["Telling long stories about family vacations","Showing baby pictures from the stage","Opening up with a personal story or anecdote","Presenting arguments purely in a vacuum"],"correctOption":2,"koAnswer":"첫 문장에서 청중에게 영향을 주거나 마음을 움직이는 가장 좋은 방법은 개인적인 이야기나 일화(personal story or anecdote)를 통해 마음을 여는 것이라고 명시되어 있습니다."},{"id":2,"type":"mc","part":"독해/세부내용","question":"Which of the following is NOT mentioned as a recommended example to share with an audience?","koQuestion":"다음 중 청중과 공유하기에 권장되는 예시로 언급되지 않은 것은?","options":["A key biographical detail","A detailed itinerary of a family vacation","An emotion felt in the moment","A self-deprecating joke"],"correctOption":1,"koAnswer":"가족 휴가에 대한 긴 이야기를 하라는 것은 아니라고('not saying you need to tell them long stories about your family vacations') 명시적으로 제외하고 있습니다."},{"id":3,"type":"mc","part":"독해/어휘","question":"What does the phrase \"in a vacuum\" most likely mean in the context of the passage?","koQuestion":"지문의 문맥상 \"in a vacuum\"이라는 표현이 의미하는 바는?","options":["In a very noisy and crowded room","In isolation from the speaker as a person","With too many visual aids and pictures","Without any preparation or rehearsal"],"correctOption":1,"koAnswer":"사람들은 주장을 화자와 분리된 고립된 상태(in a vacuum)에서 받아들이지 않고, 그 주장을 하는 화자 본인과 유대감을 형성한다는 문맥입니다."},{"id":4,"type":"mc","part":"독해/세부내용","question":"According to speech coach Bas van den Beld, who or what do audience members actually bond with?","koQuestion":"연설 코치 Bas van den Beld에 따르면, 청중들은 실제로 누구 혹은 무엇과 유대감을 형성하는가?","options":["The logical arguments themselves","The stage and the visual props","The speaker making the arguments","Their own family memories"],"correctOption":2,"koAnswer":"연설 코치 Bas van den Beld는 사람들이 주장이 아니라 그 주장을 하는 사람(you — the person making those arguments)과 유대감을 형성한다고 말합니다."},{"id":5,"type":"mc","part":"독해/세부내용","question":"Why does sharing a revealing story or a personal flaw help during a speech?","koQuestion":"연설 중 자신을 드러내는 이야기나 개인적인 결점을 공유하는 것이 왜 도움이 되는가?","options":["It makes the speech much longer and more formal.","It allows audience members a way to identify with you.","It distracts the audience from weak arguments.","It proves that the speaker has never made mistakes."],"correctOption":1,"koAnswer":"마지막 문장에서 자신을 드러내는 이야기나 개인적인 결점을 공유하면 청중들이 화자와 공감하고 동일시할 수 있는(identify with you) 길을 열어준다고 설명합니다."},{"id":6,"type":"short","part":"어휘/빈칸","question":"Fill in the blank: There is simply no better way to influence or stir an audience than by opening up to them with a personal story or ______.","koQuestion":"빈칸을 채우시오: 청중에게 영향을 주거나 마음을 움직이는 데 개인적인 이야기나 ______로 마음을 여는 것보다 더 좋은 방법은 없다.","answer":"anecdote","koAnswer":"'personal story'와 병렬 구조를 이루며 일화를 뜻하는 단어는 anecdote입니다.","keywords":["anecdote"]},{"id":7,"type":"short","part":"독해/세부내용","question":"What kind of joke does the author suggest sharing to bond with an audience? (Include the hyphen)","koQuestion":"저자는 청중과 유대감을 형성하기 위해 어떤 종류의 농담을 공유하라고 제안하는가? (하이픈 포함)","answer":"self-deprecating","koAnswer":"화자가 청중과 유대감을 형성하기 위해 공유할 수 있는 예시 중 하나로 '자조적인 농담(self-deprecating joke)'을 언급하고 있습니다.","keywords":["self-deprecating"]},{"id":8,"type":"short","part":"어휘/빈칸","question":"Fill in the blank: It is a ______ way of bonding with an audience of strangers. (Hint: 3 words connected with hyphens)","koQuestion":"빈칸을 채우시오: 그것은 낯선 청중들과 유대감을 형성하는 ______ 방법이다. (힌트: 하이픈으로 연결된 3단어)","answer":"tried-and-tested","koAnswer":"'검증된, 효과가 입증된'을 뜻하는 관용 표현으로 본문에서 tried-and-tested가 쓰였습니다.","keywords":["tried-and-tested"]},{"id":9,"type":"short","part":"어휘/빈칸","question":"Fill in the blank: It lays the ______ for you to then persuade the audience.","koQuestion":"빈칸을 채우시오: 그것은 당신이 이후에 청중을 설득할 수 있도록 ______를 마련해 준다.","answer":"groundwork","koAnswer":"'lay the groundwork for ~'는 '~을 위한 토대/기초를 마련하다'라는 의미의 표현입니다.","keywords":["groundwork"]},{"id":10,"type":"short","part":"독해/세부내용","question":"According to the last sentence, what two things can you share to let audience members identify with you?","koQuestion":"마지막 문장에 따르면, 청중들이 당신과 동일시(공감)할 수 있게 해주는 두 가지는 무엇인가?","answer":"a revealing story or a personal flaw","koAnswer":"마지막 문장 'By sharing a revealing story or a personal flaw, you allow audience members a way to identify with you.'에서 확인할 수 있습니다.","keywords":["a revealing story or a personal flaw","revealing","story","or"]}]};</script>
+<script>
+// 학생용 파일을 만들 때 쓰는 이 페이지의 원본 (화면이 그려지기 전 상태)
+const PAGE_SOURCE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const STUDENT_MODE = !!window.__STUDENT_MODE__;
+const STORAGE_KEY = 'quebec_carnival_quiz_v3';      // 예전 단일 퀴즈 저장소 (자동 이전용)
+const LIBRARY_KEY = 'quiz_library_v1';               // 여러 문제모음 저장소
+
+const DEFAULT_DATA = {
+  title: 'The Quebec Winter Carnival 독해 퀴즈',
+  subtitle: '중2 동아(이) Lesson 8 본문 (1~30번) · 단답형 & 객관식',
+  showPassage: true,
+  passageTitle: 'Reading Passage: The Quebec Winter Carnival',
+  passageText: `[The Quebec Winter Carnival]
+Hello! Welcome to the Quebec Winter Carnival. I am Bonhomme, the mascot of the carnival. I am a big snowman. As you can see, I'm wearing a big red hat and a special belt. Do you want to take home an unforgettable memory from the carnival? Follow me, and I'll show you what to do here.
+* Did You Know? Bonhomme means "good man" in French. The Quebec Winter Carnival is usually held for 10 days between January and February in Quebec, Canada.
+
+[Bonhomme's Ice Palace]
+This is my ice palace. Every year, a new ice palace is built for the carnival. So, I have a new home each year! Because the palace is made of ice and snow, it shines beautifully during the day. At night, it is even more beautiful with many lights. Take a look at my fantastic ice garden. You can see amazing ice sculptures of trees, flowers, and animals here. You can also enjoy exciting concerts and performances. Do you like to dance? I can teach you how to dance like me.
+
+[Toboggan Slide]
+There are also so many interesting activities you can do at the carnival. The toboggan slide was built in 1884 and is 200 meters long. A toboggan is a long narrow sled. If you like speed, get on the toboggan. It is so fast that you will feel like you are on a roller coaster. While you're sliding down, you can enjoy amazing views of Quebec. You can see a huge famous castle on your left. On your right, you can see a beautiful icy river.
+
+[Ice Canoe Race]
+If you see a large crowd along the river, it's time to watch the Ice Canoe Race. This race is one of the best parts of the carnival, and you shouldn't miss it. Canoe teams have to race through the icy river for about three kilometers. Teams are usually made up of five members, and both men and women can join the team. Look! One team is stuck in the ice and can't move! The members have to push their canoe on the ice to get to the water. Phew! They are in the water again. I hope they can make it to the finish line. The race is so exciting that you will forget about the cold.`,
+  questions: [
+    { id: 1, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What is the name of the mascot of the Quebec Winter Carnival?', koQuestion: '퀘벡 겨울 축제의 마스코트 이름은 무엇인가요?', answer: 'Bonhomme', koAnswer: '보놈 (Bonhomme)', keywords: ['bonhomme'] },
+    { id: 2, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What does Bonhomme look like?', koQuestion: '보놈의 겉모습은 무엇인가요?', answer: 'A big snowman', koAnswer: '커다란 눈사람', keywords: ['snowman'] },
+    { id: 3, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What is Bonhomme wearing on his head? (Include size and color)', koQuestion: '보놈이 머리에 쓰고 있는 것은 무엇인가요? (크기와 색상 포함)', answer: 'A big red hat', koAnswer: '커다란 빨간 모자', keywords: ['red hat'] },
+    { id: 4, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What is Bonhomme wearing around his waist?', koQuestion: '보놈이 허리에 매고 있는 것은 무엇인가요?', answer: 'A special belt', koAnswer: '특별한 벨트', keywords: ['special belt', 'belt'] },
+    { id: 5, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What does Bonhomme want visitors to take home from the carnival?', koQuestion: '보놈은 관람객들이 축제에서 무엇을 집으로 가져가길 원하나요?', answer: 'An unforgettable memory', koAnswer: '잊지 못할 추억', keywords: ['unforgettable memory', 'memory'] },
+    { id: 6, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'What does "Bonhomme" mean in French?', koQuestion: '프랑스어로 "Bonhomme"은 무슨 뜻인가요?', answer: 'Good man', koAnswer: '좋은 사람 (good man)', keywords: ['good man'] },
+    { id: 7, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'In which city and country is the Quebec Winter Carnival usually held?', koQuestion: '퀘벡 겨울 축제는 보통 어느 도시, 어느 나라에서 열리나요?', answer: 'Quebec, Canada', koAnswer: '캐나다 퀘벡', keywords: ['quebec', 'canada'] },
+    { id: 8, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'How many days does the Quebec Winter Carnival usually last?', koQuestion: '퀘벡 겨울 축제는 보통 며칠 동안 열리나요?', answer: '10 days', koAnswer: '10일', keywords: ['10', 'ten'] },
+    { id: 9, type: 'short', part: 'Part 1: Mascot Bonhomme', question: 'Between which two months is the carnival usually held?', koQuestion: '축제는 보통 몇 월과 몇 월 사이에 열리나요?', answer: 'January and February', koAnswer: '1월과 2월 사이', keywords: ['january', 'february'] },
+
+    { id: 10, type: 'short', part: 'Part 2: Ice Palace', question: 'How often is a new ice palace built for the carnival?', koQuestion: '축제를 위해 새 얼음 궁전은 얼마나 자주 지어지나요?', answer: 'Every year (each year)', koAnswer: '매년 (해마다)', keywords: ['every year', 'each year', 'yearly', 'once a year'] },
+    { id: 11, type: 'short', part: 'Part 2: Ice Palace', question: 'What two materials is the ice palace made of?', koQuestion: '얼음 궁전은 어떤 두 가지 재료로 만들어졌나요?', answer: 'Ice and snow', koAnswer: '얼음과 눈', keywords: ['ice', 'snow'] },
+    { id: 12, type: 'short', part: 'Part 2: Ice Palace', question: 'Why does the palace shine beautifully during the day?', koQuestion: '얼음 궁전이 낮 동안 아름답게 빛나는 이유는 무엇인가요?', answer: 'Because it is made of ice and snow', koAnswer: '얼음과 눈으로 만들어졌기 때문에', keywords: ['ice', 'snow'] },
+    { id: 13, type: 'short', part: 'Part 2: Ice Palace', question: 'What makes the ice palace even more beautiful at night?', koQuestion: '밤에 얼음 궁전을 더욱 아름답게 만들어 주는 것은 무엇인가요?', answer: 'Many lights', koAnswer: '많은 조명', keywords: ['lights', 'light'] },
+    { id: 14, type: 'short', part: 'Part 2: Ice Palace', question: 'What three shapes of ice sculptures can you see in the ice garden?', koQuestion: '얼음 정원에서는 어떤 세 가지 모양의 얼음 조각들을 볼 수 있나요?', answer: 'Trees, flowers, and animals', koAnswer: '나무, 꽃, 동물', keywords: ['trees', 'flowers', 'animals'] },
+    { id: 15, type: 'short', part: 'Part 2: Ice Palace', question: 'Besides seeing ice sculptures, what two kinds of live entertainment can you enjoy near the palace?', koQuestion: '얼음 조각 관람 외에 궁전 근처에서 즐길 수 있는 두 가지 볼거리는 무엇인가요?', answer: 'Exciting concerts and performances', koAnswer: '신나는 콘서트와 공연', keywords: ['concerts', 'performances'] },
+    { id: 16, type: 'short', part: 'Part 2: Ice Palace', question: 'What does Bonhomme say he can teach visitors to do?', koQuestion: '보놈이 관람객들에게 가르쳐 줄 수 있다고 말한 것은 무엇인가요?', answer: 'How to dance like him', koAnswer: '보놈처럼 춤추는 법', keywords: ['dance'] },
+
+    { id: 17, type: 'short', part: 'Part 3: Toboggan Slide', question: 'In what year was the toboggan slide built?', koQuestion: '터보건 슬라이드는 몇 년도에 만들어졌나요?', answer: '1884', koAnswer: '1884년', keywords: ['1884'] },
+    { id: 18, type: 'short', part: 'Part 3: Toboggan Slide', question: 'How long is the toboggan slide?', koQuestion: '터보건 슬라이드의 길이는 얼마인가요?', answer: '200 meters', koAnswer: '200미터', keywords: ['200'] },
+    { id: 19, type: 'short', part: 'Part 3: Toboggan Slide', question: 'What two adjectives describe the shape of a toboggan in the text?', koQuestion: '본문에서 터보건의 모양을 묘사하는 두 가지 형용사는 무엇인가요?', answer: 'Long and narrow', koAnswer: '길고 폭이 좁은 (long, narrow)', keywords: ['long', 'narrow'] },
+    { id: 20, type: 'short', part: 'Part 3: Toboggan Slide', question: 'Who does the text recommend get on the toboggan?', koQuestion: '본문에서는 어떤 사람들에게 터보건에 올라타라고 권하나요?', answer: 'People who like speed', koAnswer: '속도를 좋아하는 사람들', keywords: ['speed'] },
+    { id: 21, type: 'short', part: 'Part 3: Toboggan Slide', question: 'Because the toboggan is so fast, what does riding it feel like?', koQuestion: '터보건이 너무 빨라서 타는 기분이 마치 무엇과 같다고 했나요?', answer: 'Being on a roller coaster', koAnswer: '롤러코스터를 타고 있는 것', keywords: ['roller coaster', 'rollercoaster'] },
+    { id: 22, type: 'short', part: 'Part 3: Toboggan Slide', question: 'What can you see on your left while sliding down the toboggan slide?', koQuestion: '터보건 슬라이드를 타고 미끄러져 내려오는 동안 왼쪽에서 무엇을 볼 수 있나요?', answer: 'A huge famous castle', koAnswer: '거대하고 유명한 성', keywords: ['castle'] },
+    { id: 23, type: 'short', part: 'Part 3: Toboggan Slide', question: 'What can you see on your right while sliding down the toboggan slide?', koQuestion: '터보건 슬라이드를 타고 미끄러져 내려오는 동안 오른쪽에서 무엇을 볼 수 있나요?', answer: 'A beautiful icy river', koAnswer: '얼음으로 뒤덮인 아름다운 강', keywords: ['river'] },
+
+    { id: 24, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'When you see a large crowd along the river, what is it time to watch?', koQuestion: '강을 따라 많은 사람들이 모여 있는 것이 보이면 무엇을 볼 시간인가요?', answer: 'The Ice Canoe Race', koAnswer: '얼음 카누 경주', keywords: ['ice canoe race', 'canoe race'] },
+    { id: 25, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'About how many kilometers do canoe teams have to race through the icy river?', koQuestion: '카누 팀들은 얼음으로 뒤덮인 강을 헤치며 약 몇 킬로미터를 경주해야 하나요?', answer: 'About three kilometers (3 km)', koAnswer: '약 3킬로미터', keywords: ['three', '3'] },
+    { id: 26, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'How many members are usually on a canoe team?', koQuestion: '얼음 카누 경주에서 한 팀은 보통 몇 명으로 구성되나요?', answer: 'Five members', koAnswer: '다섯 명 (5명)', keywords: ['five', '5'] },
+    { id: 27, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'Can both men and women join an Ice Canoe Race team? (Yes / No)', koQuestion: '남자와 여자 모두 얼음 카누 경주 팀에 참가할 수 있나요?', answer: 'Yes', koAnswer: '예 (Yes)', keywords: ['yes'] },
+    { id: 28, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'What problem happens to one of the teams during the race?', koQuestion: '경주 도중 한 팀에게 어떤 문제가 발생하나요?', answer: "It gets stuck in the ice and can't move.", koAnswer: '얼음에 갇혀서 움직이지 못하게 된다.', keywords: ['stuck'] },
+    { id: 29, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'What must the team members do to get their canoe back to the water?', koQuestion: '팀원들이 카누를 다시 물에 띄우기 위해 해야 하는 일은 무엇인가요?', answer: 'Push their canoe on the ice', koAnswer: '얼음 위에서 카누를 미는 것', keywords: ['push'] },
+    { id: 30, type: 'short', part: 'Part 4: Ice Canoe Race', question: 'Because the race is so exciting, what will spectators forget about?', koQuestion: '경주가 너무 흥미진진해서 관람객들이 무엇을 잊게 되나요?', answer: 'The cold', koAnswer: '추위', keywords: ['cold'] }
+  ]
+};
+
+const EMPTY_SET_DATA = {
+  title: '새 독해 퀴즈',
+  subtitle: '',
+  showPassage: true,
+  passageTitle: 'Reading Passage',
+  passageText: '',
+  questions: []
+};
+
+let library = STUDENT_MODE
+  ? { activeId: 'student', sets: [{ id: 'student', updatedAt: Date.now(), data: window.__STUDENT_DATA__ }] }
+  : loadLibrary();
+let state = getActiveSet().data;
+let mode = 'solve';
+let currentPart = 'ALL';
+let passageCollapsed = false;
+let passageFontSize = 16;
+let userResponses = {};
+let lastSavedAt = null;
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function newSetId() { return 'set_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function isValidQuizData(d) { return d && Array.isArray(d.questions); }
+
+function loadLibrary() {
+  try {
+    const saved = localStorage.getItem(LIBRARY_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.sets) && parsed.sets.length > 0) {
+        if (!parsed.sets.some(s => s.id === parsed.activeId)) parsed.activeId = parsed.sets[0].id;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+
+  // 처음 실행: 예전 버전에 저장된 퀴즈가 있으면 첫 번째 문제모음으로 옮김
+  let firstData = clone(DEFAULT_DATA);
+  try {
+    const old = localStorage.getItem(STORAGE_KEY);
+    if (old) {
+      const parsed = JSON.parse(old);
+      if (isValidQuizData(parsed)) firstData = parsed;
+    }
+  } catch (e) {}
+  const id = newSetId();
+  return { activeId: id, sets: [{ id, updatedAt: Date.now(), data: firstData }] };
+}
+
+function getActiveSet() {
+  return library.sets.find(s => s.id === library.activeId) || library.sets[0];
+}
+
+function saveState() {
+  if (STUDENT_MODE) return; // 학생용 파일은 문제를 저장/변경하지 않음
+  const active = getActiveSet();
+  active.data = state;
+  active.updatedAt = Date.now();
+  try {
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+    lastSavedAt = new Date();
+  } catch (e) {
+    lastSavedAt = null;
+  }
+  updateSaveStatus();
+}
+
+function updateSaveStatus() {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  if (lastSavedAt) {
+    const t = lastSavedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    el.textContent = `✔ 자동 저장됨 ${t}`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+function formatDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString('ko-KR') + ' ' + d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ================= Question Set Library =================
+function renderLibraryBar() {
+  const bar = document.getElementById('libraryBar');
+  if (STUDENT_MODE) { bar.style.display = 'none'; return; }
+  const opts = library.sets.map(s => {
+    const name = s.data.title || '(제목 없음)';
+    const cnt = (s.data.questions || []).length;
+    return `<option value="${escapeAttr(s.id)}" ${s.id === library.activeId ? 'selected' : ''}>${escapeHtml(name)} · ${cnt}문항</option>`;
+  }).join('');
+
+  const editButtons = mode === 'edit' ? `
+      <button class="btn btn-sm btn-primary" onclick="createSet()">+ 새 모음</button>
+      <button class="btn btn-sm" onclick="duplicateSet()">복제</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteSet(library.activeId)">삭제</button>
+      <button class="btn btn-sm btn-accent" onclick="openBatchModal('sets')">📚 관리 / 파일 저장</button>
+  ` : '';
+  const studentButton = `<button class="btn btn-sm btn-warn" onclick="exportStudentFile()" title="현재 문제모음이 담긴 학생용 HTML 파일을 내려받습니다">🎓 학생용 파일 만들기</button>`;
+
+  bar.innerHTML = `
+    <span class="library-label">📚 문제모음 (${library.sets.length})</span>
+    <select class="library-select" onchange="switchSet(this.value)">${opts}</select>
+    <div class="library-actions">${editButtons}${studentButton}</div>
+    <span class="save-status" id="saveStatus"></span>
+  `;
+  updateSaveStatus();
+}
+
+function switchSet(id) {
+  if (!library.sets.some(s => s.id === id)) return;
+  saveState();
+  library.activeId = id;
+  state = getActiveSet().data;
+  userResponses = {};
+  currentPart = 'ALL';
+  passageCollapsed = false;
+  saveState();
+  render();
+  if (document.getElementById('ioModal').classList.contains('open')) refreshModalFields();
+}
+
+function createSet() {
+  const name = prompt('새 문제모음 제목을 입력하세요.', '새 독해 퀴즈');
+  if (name === null) return;
+  const data = clone(EMPTY_SET_DATA);
+  data.title = name.trim() || '새 독해 퀴즈';
+  const id = newSetId();
+  library.sets.push({ id, updatedAt: Date.now(), data });
+  switchSet(id);
+  if (mode !== 'edit') setMode('edit');
+}
+
+function duplicateSet() {
+  const src = getActiveSet();
+  const data = clone(src.data);
+  data.title = (data.title || '문제모음') + ' (복사본)';
+  const id = newSetId();
+  const idx = library.sets.findIndex(s => s.id === src.id);
+  library.sets.splice(idx + 1, 0, { id, updatedAt: Date.now(), data });
+  switchSet(id);
+}
+
+function deleteSet(id) {
+  const target = library.sets.find(s => s.id === id);
+  if (!target) return;
+  if (library.sets.length <= 1) {
+    alert('문제모음은 최소 1개가 있어야 합니다. 대신 "문항 전체 비우기"를 사용하세요.');
+    return;
+  }
+  if (!confirm(`"${target.data.title || '(제목 없음)'}" 문제모음을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
+  const idx = library.sets.findIndex(s => s.id === id);
+  library.sets.splice(idx, 1);
+  if (library.activeId === id) {
+    library.activeId = library.sets[Math.max(0, idx - 1)].id;
+    state = getActiveSet().data;
+    userResponses = {};
+    currentPart = 'ALL';
+  }
+  saveState();
+  render();
+  if (document.getElementById('ioModal').classList.contains('open')) refreshModalFields();
+}
+
+function moveSet(id, dir) {
+  const idx = library.sets.findIndex(s => s.id === id);
+  const target = idx + dir;
+  if (idx < 0 || target < 0 || target >= library.sets.length) return;
+  [library.sets[idx], library.sets[target]] = [library.sets[target], library.sets[idx]];
+  saveState();
+  renderLibraryBar();
+  renderSetList();
+}
+
+function renameSet(id) {
+  const s = library.sets.find(x => x.id === id);
+  if (!s) return;
+  const name = prompt('문제모음 제목(퀴즈 상단 제목)을 입력하세요.', s.data.title || '');
+  if (name === null) return;
+  s.data.title = name.trim() || '(제목 없음)';
+  s.updatedAt = Date.now();
+  saveState();
+  render();
+  refreshModalFields();
+}
+
+function renderSetList() {
+  const el = document.getElementById('setList');
+  if (!el) return;
+  el.innerHTML = library.sets.map((s, i) => `
+    <div class="set-item ${s.id === library.activeId ? 'active' : ''}">
+      <span class="set-name">${s.id === library.activeId ? '▶ ' : ''}${escapeHtml(s.data.title || '(제목 없음)')}</span>
+      <span class="set-meta">${(s.data.questions || []).length}문항 · ${formatDate(s.updatedAt)}</span>
+      ${s.id !== library.activeId ? `<button class="btn btn-sm btn-primary" onclick="switchSet('${s.id}')">열기</button>` : ''}
+      <button class="btn btn-sm" onclick="renameSet('${s.id}')">이름</button>
+      <button class="btn btn-sm" onclick="moveSet('${s.id}', -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button class="btn btn-sm" onclick="moveSet('${s.id}', 1)" ${i === library.sets.length - 1 ? 'disabled' : ''}>↓</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteSet('${s.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function safeFileName(name) {
+  return String(name || 'quiz').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ _.-]/g, '').trim().replace(/\s+/g, '_') || 'quiz';
+}
+
+function downloadJson(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 3000);
+}
+
+function todayStamp() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function exportLibraryFile() {
+  saveState();
+  downloadJson({ format: 'quiz-library', version: 1, ...library }, `문제모음_전체_${todayStamp()}.json`);
+}
+
+function exportCurrentSetFile() {
+  saveState();
+  downloadJson(state, `${safeFileName(state.title)}.json`);
+}
+
+function importFromFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let parsed;
+    try { parsed = JSON.parse(reader.result); }
+    catch (e) { alert('파일을 읽을 수 없습니다. JSON 형식을 확인해 주세요.'); return; }
+    addImportedData(parsed);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// 전체 라이브러리 또는 단일 문제모음 JSON을 받아 문제모음으로 추가
+function addImportedData(parsed) {
+  let incoming = [];
+  if (parsed && Array.isArray(parsed.sets)) {
+    incoming = parsed.sets.filter(s => s && isValidQuizData(s.data)).map(s => s.data);
+  } else if (isValidQuizData(parsed)) {
+    incoming = [parsed];
+  }
+  if (incoming.length === 0) {
+    alert('문제모음 데이터를 찾지 못했습니다.');
+    return;
+  }
+
+  let replaceAll = false;
+  if (incoming.length > 1) {
+    replaceAll = confirm(`${incoming.length}개의 문제모음이 들어 있습니다.\n\n[확인] 현재 모든 문제모음을 이 파일로 교체\n[취소] 기존 문제모음은 유지하고 뒤에 추가`);
+  }
+
+  const newSets = incoming.map(data => ({ id: newSetId() + Math.random().toString(36).slice(2, 5), updatedAt: Date.now(), data: clone(data) }));
+  if (replaceAll) library.sets = newSets;
+  else library.sets = library.sets.concat(newSets);
+
+  switchSet(newSets[0].id);
+  alert(`${newSets.length}개의 문제모음을 불러왔습니다.`);
+}
+
+// ================= 학생용 파일 만들기 =================
+function exportStudentFile() {
+  saveState();
+  if (!state.questions || state.questions.length === 0) {
+    alert('문제가 없는 문제모음입니다. 문제를 먼저 추가해 주세요.');
+    return;
+  }
+  const marker = '<script>\n// 학생용 파일을 만들 때';
+  const pos = PAGE_SOURCE_HTML.indexOf(marker);
+  if (pos < 0) {
+    alert('학생용 파일을 만들 수 없습니다. (원본 구조를 찾지 못함)');
+    return;
+  }
+  // 닫는 script 태그 등이 문제 내용에 있어도 안전하도록 < 를 이스케이프
+  const dataJson = JSON.stringify(state).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const inject = `<script>window.__STUDENT_MODE__ = true; window.__STUDENT_DATA__ = ${dataJson};<\/script>\n`;
+  let html = PAGE_SOURCE_HTML.slice(0, pos) + inject + PAGE_SOURCE_HTML.slice(pos);
+  // 브라우저 탭 제목도 문제모음 제목으로
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(state.title || '독해 퀴즈')}</title>`);
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${safeFileName(state.title)}_학생용.html`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 3000);
+  alert('학생용 파일을 내려받았습니다.\n이 파일을 카톡 등으로 보내면 학생은 풀이 모드만 사용할 수 있습니다.');
+}
+
+function refreshModalFields() {
+  loadCurrentToPipe();
+  document.getElementById('modalTitleInput').value = state.title || '';
+  document.getElementById('modalSubInput').value = state.subtitle || '';
+  document.getElementById('modalPassageTitleInput').value = state.passageTitle || '';
+  document.getElementById('modalPassageTextInput').value = state.passageText || '';
+  document.getElementById('ioTextarea').value = JSON.stringify(state, null, 2);
+  renderSetList();
+}
+
+function setMode(newMode) {
+  if (STUDENT_MODE) newMode = 'solve';
+  mode = newMode;
+  document.getElementById('btnSolveMode').classList.toggle('active', mode === 'solve');
+  document.getElementById('btnEditMode').classList.toggle('active', mode === 'edit');
+  document.getElementById('bottomAddBar').style.display = mode === 'edit' ? 'flex' : 'none';
+  render();
+}
+
+function getParts() {
+  const set = new Set();
+  state.questions.forEach(q => { if (q.part && q.part.trim()) set.add(q.part.trim()); });
+  return Array.from(set);
+}
+
+function getFilteredQuestions() {
+  if (currentPart === 'ALL') return state.questions;
+  return state.questions.filter(q => (q.part || '').trim() === currentPart);
+}
+
+function render() {
+  document.getElementById('headerTitle').textContent = state.title || '독해 퀴즈';
+  document.getElementById('headerSub').textContent = state.subtitle || '';
+  document.title = (state.title || '독해 퀴즈') + ' · 문제모음';
+  renderLibraryBar();
+  renderToolbar();
+  renderPassage();
+  renderQuestions();
+}
+
+function renderToolbar() {
+  const tb = document.getElementById('toolbar');
+  if (mode === 'solve') {
+    const parts = getParts();
+    const total = state.questions.length;
+    const correctCount = state.questions.filter(q => userResponses[q.id]?.isCorrect === true).length;
+
+    let partBtns = `<button class="pill-btn ${currentPart === 'ALL' ? 'active' : ''}" onclick="selectPart('ALL')">전체 (${total})</button>`;
+    parts.forEach(p => {
+      const cnt = state.questions.filter(q => (q.part || '').trim() === p).length;
+      const shortLabel = p.includes(':') ? p.split(':')[0] : p;
+      partBtns += `<button class="pill-btn ${currentPart === p ? 'active' : ''}" onclick="selectPart('${escapeAttr(p)}')" title="${escapeAttr(p)}">${escapeHtml(shortLabel)} (${cnt})</button>`;
+    });
+
+    tb.innerHTML = `
+      <div class="filter-group">${partBtns}</div>
+      <div class="action-group">
+        <span class="score-badge">정답: ${correctCount} / ${total}</span>
+        <button class="btn" onclick="revealAll()">전체 정답 보기</button>
+        <button class="btn" onclick="resetAll()">풀이 초기화</button>
+      </div>
+    `;
+  } else {
+    tb.innerHTML = `
+      <div class="filter-group">
+        <button class="btn btn-warn" onclick="openBatchModal('pipe')">📋 일괄 텍스트 편집 / 붙여넣기</button>
+        <button class="btn btn-primary" onclick="addQuestion('short')">+ 단답형 추가</button>
+        <button class="btn btn-accent" onclick="addQuestion('mc')">+ 객관식 추가</button>
+      </div>
+      <div class="action-group">
+        <button class="btn" onclick="openBatchModal('json')">JSON 백업</button>
+        <button class="btn" onclick="exportLibraryFile()">💾 전체 파일로 저장</button>
+        <button class="btn btn-danger" onclick="clearAllQuestions()">문항 전체 비우기</button>
+        <button class="btn btn-danger" onclick="resetToDefault()">기본 문제 복원</button>
+      </div>
+    `;
+  }
+}
+
+function renderPassage() {
+  const el = document.getElementById('passageContainer');
+  if (mode === 'solve') {
+    if (!state.showPassage || !state.passageText.trim()) {
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = `
+      <div class="passage-card">
+        <div class="passage-header">
+          <div class="passage-title">📖 ${escapeHtml(state.passageTitle || 'Reading Passage')}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="changePassageFont(-1)">가-</button>
+            <button class="btn btn-sm" onclick="changePassageFont(1)">가+</button>
+            <button class="btn btn-sm" onclick="togglePassage()">${passageCollapsed ? '지문 펼치기 ▼' : '지문 접기 ▲'}</button>
+          </div>
+        </div>
+        <div class="passage-body ${passageCollapsed ? 'collapsed' : ''}" style="font-size:${passageFontSize}px;">${escapeHtml(state.passageText)}</div>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="passage-card">
+        <div class="passage-header">
+          <div class="passage-title">📝 제시 지문 및 퀴즈 제목 편집</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <label style="font-size:0.88rem; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" ${state.showPassage ? 'checked' : ''} onchange="updateMeta('showPassage', this.checked)" />
+              학생 화면에 지문 표시
+            </label>
+          </div>
+        </div>
+        <div class="edit-grid">
+          <div class="edit-row-3">
+            <div>
+              <label class="field-label">퀴즈 상단 제목</label>
+              <input class="edit-input" value="${escapeAttr(state.title)}" oninput="updateMeta('title', this.value)" />
+            </div>
+            <div>
+              <label class="field-label">퀴즈 부제목</label>
+              <input class="edit-input" value="${escapeAttr(state.subtitle || '')}" oninput="updateMeta('subtitle', this.value)" />
+            </div>
+            <div>
+              <label class="field-label">지문 박스 제목</label>
+              <input class="edit-input" value="${escapeAttr(state.passageTitle)}" oninput="updateMeta('passageTitle', this.value)" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">읽기 지문 (Reading Passage) 내용</label>
+            <textarea class="edit-textarea" placeholder="학생들이 읽고 풀 영어 지문을 입력하세요..." oninput="updateMeta('passageText', this.value)">${escapeHtml(state.passageText)}</textarea>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  const list = mode === 'solve' ? getFilteredQuestions() : state.questions;
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="q-card" style="text-align:center; color:#64748b; padding:30px;">등록된 문제가 없습니다. 상단의 <b>📋 일괄 텍스트 편집 / 붙여넣기</b> 버튼으로 문제를 한 번에 추가해 보세요.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map((q) => {
+    const globalIndex = state.questions.findIndex(item => item.id === q.id);
+    if (mode === 'solve') return renderSolveCard(q, globalIndex + 1);
+    return renderEditCard(q, globalIndex);
+  }).join('');
+}
+
+function renderSolveCard(q, displayNum) {
+  const res = userResponses[q.id] || { value: '', checked: false, isCorrect: null, showHint: false };
+  const isMC = q.type === 'mc';
+  const cardClass = res.checked ? (res.isCorrect === true ? 'correct' : (res.isCorrect === false ? 'wrong' : '')) : '';
+
+  let inputArea = '';
+  if (isMC) {
+    const options = q.options || ['', '', '', ''];
+    const labels = ['①', '②', '③', '④', '⑤'];
+    inputArea = `<div class="mc-options">` + options.map((opt, i) => {
+      let optClass = 'mc-option';
+      if (res.checked) {
+        if (i === q.correctOption) optClass += ' correct-choice';
+        else if (res.value === i) optClass += ' wrong-choice';
+      } else if (res.value === i) {
+        optClass += ' selected';
+      }
+      return `
+        <button type="button" class="${optClass}" onclick="selectMcOption(${q.id}, ${i})">
+          <span class="mc-circle">${labels[i] || (i + 1)}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `;
+    }).join('') + `</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="checkAnswer(${q.id})">정답 확인</button>
+    </div>`;
+  } else {
+    inputArea = `
+      <div class="answer-row">
+        <input
+          type="text"
+          class="answer-input"
+          id="input_${q.id}"
+          placeholder="영어 단답을 입력하고 Enter 또는 정답 확인을 누르세요"
+          value="${escapeAttr(res.value || '')}"
+          oninput="onShortInput(${q.id}, this.value)"
+          onkeydown="if(event.key==='Enter') checkAnswer(${q.id})"
+        />
+        <button class="btn btn-primary" onclick="checkAnswer(${q.id})">정답 확인</button>
+      </div>
+    `;
+  }
+
+  let feedbackHtml = '';
+  if (res.checked) {
+    const fbClass = res.isCorrect === true ? 'correct' : (res.isCorrect === false ? 'wrong' : '');
+    let statusText = '모범 답안 확인';
+    if (res.isCorrect === true) statusText = '✅ 정답입니다!';
+    else if (res.isCorrect === false) statusText = '❌ 다시 확인해 보세요!';
+
+    let modelAnswerText = escapeHtml(q.answer || '');
+    if (isMC) {
+      const labels = ['①', '②', '③', '④', '⑤'];
+      const correctIdx = typeof q.correctOption === 'number' ? q.correctOption : 0;
+      const optText = (q.options && q.options[correctIdx]) ? q.options[correctIdx] : '';
+      modelAnswerText = `${labels[correctIdx] || (correctIdx + 1)} ${escapeHtml(optText)}`;
+    }
+
+    feedbackHtml = `
+      <div class="feedback-box ${fbClass}">
+        <div class="feedback-status">${statusText}</div>
+        <div><b>정답:</b> ${modelAnswerText}</div>
+        ${q.koAnswer ? `<div style="margin-top:3px;"><b>해석/해설:</b> ${escapeHtml(q.koAnswer)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="q-card ${cardClass}" id="card_${q.id}">
+      <div class="q-top">
+        <div class="q-meta">
+          <span class="q-num">Q${displayNum}</span>
+          <span class="q-type-tag ${isMC ? 'mc' : ''}">${isMC ? '객관식' : '단답형'}</span>
+          ${q.part ? `<span class="q-part-tag">${escapeHtml(q.part)}</span>` : ''}
+        </div>
+        ${q.koQuestion ? `<button class="btn btn-sm" onclick="toggleHint(${q.id})">${res.showHint ? '질문 해석 숨기기' : '질문 해석'}</button>` : ''}
+      </div>
+      <div class="q-question">${escapeHtml(q.question)}</div>
+      ${res.showHint && q.koQuestion ? `<div class="q-ko-hint">💡 ${escapeHtml(q.koQuestion)}</div>` : ''}
+      ${inputArea}
+      ${feedbackHtml}
+    </div>
+  `;
+}
+
+function renderEditCard(q, index) {
+  const isMC = q.type === 'mc';
+  const options = q.options || ['', '', '', ''];
+  const labels = ['①', '②', '③', '④', '⑤'];
+
+  let answerEditor = '';
+  if (isMC) {
+    answerEditor = `
+      <div>
+        <label class="field-label">객관식 선택지 및 정답 체크 (라디오 버튼으로 정답 선택)</label>
+        <div class="mc-edit-list">
+          ${options.map((opt, optIdx) => `
+            <div class="mc-edit-item">
+              <input type="radio" name="correct_${q.id}" ${q.correctOption === optIdx ? 'checked' : ''} onchange="updateQuestion(${q.id}, 'correctOption', ${optIdx})" title="정답으로 지정" />
+              <span style="font-weight:700; width:22px;">${labels[optIdx] || (optIdx + 1)}</span>
+              <input class="edit-input" value="${escapeAttr(opt)}" placeholder="선택지 ${optIdx + 1} 내용" oninput="updateMcOption(${q.id}, ${optIdx}, this.value)" />
+              ${options.length > 2 ? `<button class="btn btn-sm btn-danger" onclick="removeMcOption(${q.id}, ${optIdx})">✕</button>` : ''}
+            </div>
+          `).join('')}
+          ${options.length < 5 ? `<div><button class="btn btn-sm" onclick="addMcOption(${q.id})">+ 선택지 추가 (최대 5개)</button></div>` : ''}
+        </div>
+      </div>
+      <div>
+        <label class="field-label">정답 한글 해설 (선택)</label>
+        <input class="edit-input" value="${escapeAttr(q.koAnswer || '')}" placeholder="예: 본문에서 보놈은 커다란 빨간 모자를 쓰고 있다고 했다." oninput="updateQuestion(${q.id}, 'koAnswer', this.value)" />
+      </div>
+    `;
+  } else {
+    answerEditor = `
+      <div class="edit-row-2">
+        <div>
+          <label class="field-label">영어 모범 답안</label>
+          <input class="edit-input" value="${escapeAttr(q.answer || '')}" oninput="updateQuestion(${q.id}, 'answer', this.value)" />
+        </div>
+        <div>
+          <label class="field-label">자동 채점 인정 핵심 키워드 (쉼표 구분)</label>
+          <input class="edit-input" value="${escapeAttr((q.keywords || []).join(', '))}" placeholder="예: red hat, hat" oninput="updateKeywords(${q.id}, this.value)" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">정답 한글 뜻 / 해설</label>
+        <input class="edit-input" value="${escapeAttr(q.koAnswer || '')}" oninput="updateQuestion(${q.id}, 'koAnswer', this.value)" />
+      </div>
+    `;
+  }
+
+  return `
+    <div class="q-card">
+      <div class="q-top">
+        <div class="q-meta">
+          <span class="q-num">Q${index + 1}</span>
+          <select class="edit-select" style="width:auto; padding:4px 8px; font-weight:600;" onchange="changeQuestionType(${q.id}, this.value)">
+            <option value="short" ${!isMC ? 'selected' : ''}>단답형 (주관식)</option>
+            <option value="mc" ${isMC ? 'selected' : ''}>객관식 (선다형)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-sm" onclick="moveQuestion(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn btn-sm" onclick="moveQuestion(${index}, 1)" ${index === state.questions.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteQuestion(${q.id})">삭제</button>
+        </div>
+      </div>
+
+      <div class="edit-grid">
+        <div class="edit-row-2">
+          <div>
+            <label class="field-label">파트 / 섹션 분류</label>
+            <input class="edit-input" value="${escapeAttr(q.part || '')}" placeholder="예: Part 1: Mascot Bonhomme" oninput="updateQuestion(${q.id}, 'part', this.value)" />
+          </div>
+          <div>
+            <label class="field-label">질문 한글 해석 (힌트용)</label>
+            <input class="edit-input" value="${escapeAttr(q.koQuestion || '')}" oninput="updateQuestion(${q.id}, 'koQuestion', this.value)" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">영어 문제 (Question)</label>
+          <input class="edit-input" value="${escapeAttr(q.question || '')}" oninput="updateQuestion(${q.id}, 'question', this.value)" />
+        </div>
+        ${answerEditor}
+      </div>
+    </div>
+  `;
+}
+
+// Solve Mode Actions
+function selectPart(part) {
+  currentPart = part;
+  render();
+}
+
+function togglePassage() {
+  passageCollapsed = !passageCollapsed;
+  renderPassage();
+}
+
+function changePassageFont(delta) {
+  passageFontSize = Math.min(22, Math.max(13, passageFontSize + delta));
+  renderPassage();
+}
+
+function toggleHint(id) {
+  if (!userResponses[id]) userResponses[id] = { value: '', checked: false, isCorrect: null, showHint: false };
+  userResponses[id].showHint = !userResponses[id].showHint;
+  renderQuestions();
+}
+
+function onShortInput(id, val) {
+  if (!userResponses[id]) userResponses[id] = { value: '', checked: false, isCorrect: null, showHint: false };
+  userResponses[id].value = val;
+}
+
+function selectMcOption(id, optIdx) {
+  if (!userResponses[id]) userResponses[id] = { value: null, checked: false, isCorrect: null, showHint: false };
+  userResponses[id].value = optIdx;
+  const q = state.questions.find(item => item.id === id);
+  userResponses[id].checked = true;
+  userResponses[id].isCorrect = (optIdx === q.correctOption);
+  renderToolbar();
+  renderQuestions();
+}
+
+function normalize(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[.,!?"'()\-]/g, ' ')
+    .replace(/ (a|an|the) /g, ' ')
+    .replace(/ ten /g, '10')
+    .replace(/ three /g, '3')
+    .replace(/ five /g, '5')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkAnswer(id) {
+  const q = state.questions.find(item => item.id === id);
+  if (!q) return;
+  if (!userResponses[id]) userResponses[id] = { value: '', checked: false, isCorrect: null, showHint: false };
+
+  if (q.type === 'mc') {
+    const chosen = userResponses[id].value;
+    userResponses[id].checked = true;
+    userResponses[id].isCorrect = (typeof chosen === 'number') ? (chosen === q.correctOption) : null;
+  } else {
+    const raw = (userResponses[id].value || '').trim();
+    userResponses[id].checked = true;
+    if (!raw) {
+      userResponses[id].isCorrect = null;
+    } else {
+      const normUser = normalize(raw);
+      const normModel = normalize(q.answer);
+      const kws = (q.keywords || []).map(k => normalize(k)).filter(Boolean);
+      let ok = false;
+      if (normUser && normModel && (normUser === normModel || (normModel.includes(normUser) && normUser.length >= 3))) {
+        ok = true;
+      }
+      if (!ok && kws.length > 0) {
+        ok = kws.some(kw => normUser.includes(kw));
+      }
+      userResponses[id].isCorrect = ok;
+    }
+  }
+  renderToolbar();
+  renderQuestions();
+}
+
+function revealAll() {
+  state.questions.forEach(q => {
+    if (!userResponses[q.id]) userResponses[q.id] = { value: '', checked: true, isCorrect: null, showHint: false };
+    else userResponses[q.id].checked = true;
+  });
+  renderQuestions();
+}
+
+function resetAll() {
+  userResponses = {};
+  render();
+}
+
+// Edit Mode Actions
+function updateMeta(key, val) {
+  state[key] = val;
+  saveState();
+  if (key === 'title') {
+    document.getElementById('headerTitle').textContent = val;
+    renderLibraryBar();
+  }
+  if (key === 'subtitle') document.getElementById('headerSub').textContent = val;
+}
+
+function updateQuestion(id, key, val) {
+  const q = state.questions.find(item => item.id === id);
+  if (q) {
+    q[key] = val;
+    saveState();
+  }
+}
+
+function updateKeywords(id, str) {
+  const q = state.questions.find(item => item.id === id);
+  if (q) {
+    q.keywords = str.split(',').map(s => s.trim()).filter(Boolean);
+    saveState();
+  }
+}
+
+function changeQuestionType(id, newType) {
+  const q = state.questions.find(item => item.id === id);
+  if (!q) return;
+  q.type = newType;
+  if (newType === 'mc') {
+    if (!Array.isArray(q.options) || q.options.length < 2) {
+      q.options = [q.answer || 'Option 1', 'Option 2', 'Option 3', 'Option 4'];
+    }
+    if (typeof q.correctOption !== 'number') q.correctOption = 0;
+  }
+  saveState();
+  renderQuestions();
+}
+
+function updateMcOption(id, optIdx, val) {
+  const q = state.questions.find(item => item.id === id);
+  if (q && Array.isArray(q.options)) {
+    q.options[optIdx] = val;
+    saveState();
+  }
+}
+
+function addMcOption(id) {
+  const q = state.questions.find(item => item.id === id);
+  if (q && Array.isArray(q.options) && q.options.length < 5) {
+    q.options.push('');
+    saveState();
+    renderQuestions();
+  }
+}
+
+function removeMcOption(id, optIdx) {
+  const q = state.questions.find(item => item.id === id);
+  if (q && Array.isArray(q.options) && q.options.length > 2) {
+    q.options.splice(optIdx, 1);
+    if (q.correctOption >= q.options.length) q.correctOption = 0;
+    saveState();
+    renderQuestions();
+  }
+}
+
+function addQuestion(type) {
+  const nextId = state.questions.reduce((m, q) => Math.max(m, q.id), 0) + 1;
+  const newQ = type === 'mc'
+    ? {
+        id: nextId,
+        type: 'mc',
+        part: 'Part 5: Custom Questions',
+        question: 'New multiple-choice question?',
+        koQuestion: '새 객관식 질문 해석',
+        options: ['Choice 1', 'Choice 2', 'Choice 3', 'Choice 4'],
+        correctOption: 0,
+        koAnswer: '정답 해설'
+      }
+    : {
+        id: nextId,
+        type: 'short',
+        part: 'Part 5: Custom Questions',
+        question: 'New short-answer question?',
+        koQuestion: '새 단답형 질문 해석',
+        answer: 'Sample answer',
+        koAnswer: '모범 답안 한글 뜻',
+        keywords: ['sample']
+      };
+  state.questions.push(newQ);
+  saveState();
+  render();
+  setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 60);
+}
+
+function deleteQuestion(id) {
+  state.questions = state.questions.filter(q => q.id !== id);
+  delete userResponses[id];
+  saveState();
+  render();
+}
+
+function moveQuestion(index, dir) {
+  const target = index + dir;
+  if (target < 0 || target >= state.questions.length) return;
+  const temp = state.questions[index];
+  state.questions[index] = state.questions[target];
+  state.questions[target] = temp;
+  saveState();
+  renderQuestions();
+}
+
+function clearAllQuestions() {
+  if (!confirm('현재 등록된 모든 문제를 비우시겠습니까? (제시 지문은 유지됩니다)')) return;
+  state.questions = [];
+  userResponses = {};
+  currentPart = 'ALL';
+  saveState();
+  render();
+}
+
+function resetToDefault() {
+  if (!confirm('현재 열려 있는 문제모음을 초기 기본 문제(The Quebec Winter Carnival 30문항)로 덮어쓸까요?\n다른 문제모음은 그대로 유지됩니다.')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  userResponses = {};
+  currentPart = 'ALL';
+  saveState();
+  render();
+}
+
+// ================= Batch Modal Logic =================
+function openBatchModal(tabName = 'pipe') {
+  refreshModalFields();
+  switchModalTab(tabName);
+  document.getElementById('ioModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('ioModal').classList.remove('open');
+}
+
+function switchModalTab(tabName) {
+  document.getElementById('tabPipe').classList.toggle('active', tabName === 'pipe');
+  document.getElementById('tabPassage').classList.toggle('active', tabName === 'passage');
+  document.getElementById('tabJson').classList.toggle('active', tabName === 'json');
+
+  document.getElementById('panePipe').style.display = tabName === 'pipe' ? 'block' : 'none';
+  document.getElementById('panePassage').style.display = tabName === 'passage' ? 'block' : 'none';
+  document.getElementById('paneJson').style.display = tabName === 'json' ? 'block' : 'none';
+  document.getElementById('tabSets').classList.toggle('active', tabName === 'sets');
+  document.getElementById('paneSets').style.display = tabName === 'sets' ? 'block' : 'none';
+  if (tabName === 'sets') renderSetList();
+}
+
+function loadCurrentToPipe() {
+  const lines = state.questions.map(q => {
+    if (q.type === 'mc') {
+      const opts = (q.options || []).join(' // ');
+      const correctNum = (typeof q.correctOption === 'number' ? q.correctOption : 0) + 1;
+      return `[객관식] ${q.question} | ${opts} | ${correctNum} | ${q.koAnswer || ''} | ${q.koQuestion || ''} | ${q.part || ''}`;
+    } else {
+      return `${q.question} | ${q.answer} | ${q.koAnswer || ''} | ${q.koQuestion || ''} | ${q.part || ''}`;
+    }
+  });
+  document.getElementById('pipeTextarea').value = lines.join('\n');
+}
+
+function insertSamplePipe() {
+  const sample = [
+    `What is the main topic of the passage? | The winter festival | 지문의 주제는 겨울 축제이다. | 이 글의 주제는 무엇인가요? | Part 1: Reading`,
+    `Where is the event held every year? | Quebec, Canada | 매년 캐나다 퀘벡에서 열린다. | 이 행사는 매년 어디에서 열리나요? | Part 1: Reading`,
+    `[객관식] What can visitors see at night? | Ice sculptures // Many bright lights // Snowy mountains // Dancing animals | 2 | 밤에는 많은 조명으로 더욱 아름답다고 했다. | 방문객들은 밤에 무엇을 볼 수 있나요? | Part 2: Details`
+  ].join('\n');
+  document.getElementById('pipeTextarea').value = sample;
+}
+
+function copyPipeText() {
+  const ta = document.getElementById('pipeTextarea');
+  ta.select();
+  document.execCommand('copy');
+  alert('일괄 편집 텍스트가 클립보드에 복사되었습니다.');
+}
+
+function buildAutoKeywords(answerStr) {
+  const cleaned = String(answerStr || '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[.,!?"']/g, ' ')
+    .trim();
+  const stop = new Set(['a', 'an', 'the', 'is', 'are', 'to', 'of', 'in', 'on', 'at', 'for', 'and', 'it', 'because']);
+  const words = cleaned.split(/\s+/).filter(w => w.length >= 2 && !stop.has(w));
+  const list = [];
+  if (cleaned) list.push(cleaned);
+  words.forEach(w => { if (!list.includes(w)) list.push(w); });
+  return list.slice(0, 4);
+}
+
+function applyPipeText(actionType) {
+  const raw = document.getElementById('pipeTextarea').value;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+  if (lines.length === 0) {
+    alert('입력된 문제 내용이 없습니다.');
+    return;
+  }
+
+  let nextId = actionType === 'replace'
+    ? 1
+    : state.questions.reduce((m, q) => Math.max(m, q.id), 0) + 1;
+
+  const parsedQuestions = [];
+
+  lines.forEach(line => {
+    // 앞번호(예: 1. 또는 Q1.)가 붙어있으면 자동 제거
+    let cleanLine = line.replace(/^(Q?\d+[\.\)]\s*)/i, '').trim();
+    const parts = cleanLine.split('|').map(s => s.trim());
+
+    if (parts.length < 2) return;
+
+    const isMC = /^\[객관식\]/i.test(parts[0]) || (parts[1] && parts[1].includes('//'));
+
+    if (isMC) {
+      const qText = parts[0].replace(/^\[객관식\]\s*/i, '').trim();
+      const options = parts[1].split('//').map(o => o.trim()).filter(Boolean);
+      while (options.length < 4) options.push(`Option ${options.length + 1}`);
+      const ansNum = parseInt(parts[2], 10);
+      const correctIdx = (!isNaN(ansNum) && ansNum >= 1 && ansNum <= options.length) ? ansNum - 1 : 0;
+
+      parsedQuestions.push({
+        id: nextId++,
+        type: 'mc',
+        part: parts[5] || 'Part 1: Reading',
+        question: qText,
+        koQuestion: parts[4] || '',
+        options: options.slice(0, 5),
+        correctOption: correctIdx,
+        koAnswer: parts[3] || ''
+      });
+    } else {
+      const qText = parts[0].replace(/^\[단답형\]\s*/i, '').trim();
+      const ansText = parts[1] || '';
+      parsedQuestions.push({
+        id: nextId++,
+        type: 'short',
+        part: parts[4] || 'Part 1: Reading',
+        question: qText,
+        koQuestion: parts[3] || '',
+        answer: ansText,
+        koAnswer: parts[2] || '',
+        keywords: buildAutoKeywords(ansText)
+      });
+    }
+  });
+
+  if (parsedQuestions.length === 0) {
+    alert('형식에 맞는 문항을 찾지 못했습니다. 최소한 "문제 | 정답" 형태로 입력해 주세요.');
+    return;
+  }
+
+  if (actionType === 'replace') {
+    state.questions = parsedQuestions;
+    userResponses = {};
+    currentPart = 'ALL';
+  } else {
+    state.questions = state.questions.concat(parsedQuestions);
+  }
+
+  saveState();
+  closeModal();
+  render();
+  alert(`총 ${parsedQuestions.length}개 문항이 성공적으로 반영되었습니다.`);
+}
+
+function applyPassageModal() {
+  state.title = document.getElementById('modalTitleInput').value;
+  state.subtitle = document.getElementById('modalSubInput').value;
+  state.passageTitle = document.getElementById('modalPassageTitleInput').value;
+  state.passageText = document.getElementById('modalPassageTextInput').value;
+  saveState();
+  closeModal();
+  render();
+  alert('지문 및 제목이 일괄 저장되었습니다.');
+}
+
+function copyJson() {
+  const ta = document.getElementById('ioTextarea');
+  ta.select();
+  document.execCommand('copy');
+  alert('JSON 백업 데이터가 클립보드에 복사되었습니다.');
+}
+
+function importJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('ioTextarea').value);
+    if (!parsed || !Array.isArray(parsed.questions)) {
+      alert('올바른 퀴즈 JSON 형식이 아닙니다.');
+      return;
+    }
+    state = parsed;
+    userResponses = {};
+    currentPart = 'ALL';
+    saveState();
+    closeModal();
+    render();
+    alert('성공적으로 불러왔습니다.');
+  } catch (e) {
+    alert('JSON 파싱 오류가 발생했습니다. 형식을 확인해 주세요.');
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+
+if (STUDENT_MODE) {
+  document.querySelector('.mode-switch').style.display = 'none';
+  document.getElementById('bottomAddBar').style.display = 'none';
+}
+render();
+</script></body></html>
