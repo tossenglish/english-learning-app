@@ -1052,6 +1052,10 @@ function LearningPortal() {
         exampleSentence?: string;
         source?: string;
       };
+      if (data?.type === 'OPEN_WRITING_NOTE') {
+  setLocation('/writing-note');
+  return;
+}
       if (data?.type !== 'SAVE_VOCAB' || !data.word || !data.meaning) return;
       const ok = await saveVocabulary({
         word: data.word,

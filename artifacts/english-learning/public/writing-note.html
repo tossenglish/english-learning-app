@@ -435,7 +435,28 @@ try{
   $("width-mode").value=wm;
   applyWidth(wm);
 }catch(e){applyWidth("1280")}
-updateCount();buildOrder();renderList();renderCard();show("input");
+// TOSS BOOKS에서 보낸 문장 자동 수신
+try {
+  const incoming = localStorage.getItem("toss-to-writing-note");
+  if (incoming) {
+    localStorage.removeItem("toss-to-writing-note");
+    $("text").value = incoming;
+    const parsed = parseInput(incoming).slice(0, MAX);
+    if (parsed.length) {
+      items = parsed.map(p => ({ en: p.en, ko: p.ko || "", wrong: false }));
+      idx = 0;
+      $("only").checked = false;
+      buildOrder();
+      save();
+      renderList();
+      renderCard(false);
+      show(items.some(i => !i.ko) ? "list" : "practice");
+      if (items.some(i => !i.ko)) translate();
+    }
+  }
+} catch (e) {}
+updateCount(); buildOrder(); renderList(); renderCard();
+if (!items.length) show("input");
 </script>
 
 </body></html>

@@ -311,6 +311,7 @@
       <button class="btn" id="fsDown" title="글자 작게">가−</button>
       <button class="btn" id="fsUp" title="글자 크게">가+</button>
       <button class="btn" id="listen">🔊 읽어주기</button>
+      <button class="btn" id="toWriteBtn" title="현재 페이지 문장으로 영작 연습">✍️ 영작</button>
       <button class="btn" id="fullBtn" title="전체화면 전환">⛶ 전체화면</button>
     </div>
   </div>
@@ -1193,7 +1194,27 @@
     stopSpeak(); listening = true; setListenBtn(); readVisible();
   };
   if (synth) synth.getVoices();
-
+const toWriteBtn = $('#toWriteBtn');
+  if (toWriteBtn) {
+    toWriteBtn.onclick = () => {
+      const blocks = [
+        ...L.querySelectorAll('.page-text p'),
+        ...(spread ? R.querySelectorAll('.page-text p') : [])
+      ];
+      const text = blocks.map(el => el.textContent.trim()).filter(Boolean).join('\n');
+      if (!text) {
+        alert('현재 페이지에 보낼 문장이 없어요.');
+        return;
+      }
+      stopSpeak();
+      closeDict();
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      localStorage.setItem('toss-to-writing-note', text);
+      window.parent.postMessage({ type: 'OPEN_WRITING_NOTE' }, window.location.origin);
+    };
+  }
 $('#rBack').onclick = () => {
   stopSpeak();
   closeDict();
