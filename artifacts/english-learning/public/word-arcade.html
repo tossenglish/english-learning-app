@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>단어 아케이드 디펜스</title>
+<style>
+  :root {
+    --bg: #11211d;
+    --panel: #19302a;
+    --line: #2d5148;
+    --accent: #f0a830;
+    --point: #e85d44;
+    --good: #34d399;
+    --text: #f8f4eb;
+    --muted: #9ab5ae;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Pretendard", system-ui, sans-serif; }
+  .wrap { max-width: 820px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* 상단 HUD */
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 10px 16px; font-weight: 800; font-size: 14px; }
+  .hud-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .badge { color: var(--accent); }
+  .combo { color: var(--good); }
+  .lives { font-size: 16px; letter-spacing: 2px; }
+  .icon-btn { background: transparent; border: 1.5px solid var(--line); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* 게임 화면 */
+  .arena { position: relative; flex: 1; min-height: 300px; overflow: hidden; border-radius: 18px; border: 2px solid var(--line); background:
+    radial-gradient(circle at 50% 10%, #1d3c34 0%, #0e1a17 70%),
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 36px 36px, 36px 36px;
+  }
+  .danger-line { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--point) 0 18px, transparent 18px 30px); opacity: .75; }
+
+  .meteor {
+    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    padding: 12px 24px; border-radius: 999px;
+    background: linear-gradient(135deg, #2c5e50, #19382f);
+    border: 2.5px solid var(--accent);
+    box-shadow: 0 0 24px rgba(240, 168, 48, 0.32);
+    font-size: clamp(22px, 4.5vw, 32px); font-weight: 900; letter-spacing: 0.02em;
+    color: #fff; white-space: nowrap; cursor: pointer;
+    transition: transform .08s;
+  }
+  .meteor.hit { background: var(--good); border-color: #fff; transform: translateX(-50%) scale(1.25); opacity: 0; transition: all .22s ease-out; }
+  .meteor.miss { background: var(--point); border-color: #fff; transform: translateX(-50%) scale(0.8); opacity: 0; transition: all .2s ease-out; }
+
+  .float-msg { position: absolute; font-size: 20px; font-weight: 900; pointer-events: none; animation: popUp .65s ease-out forwards; }
+  @keyframes popUp { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -44px) scale(1.2); } }
+
+  /* 오버레이 (시작 / 게임오버 / 편집) */
+  .overlay { position: absolute; inset: 0; background: rgba(11, 22, 19, 0.9); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; z-index: 10; }
+  .overlay[hidden] { display: none; }
+  .overlay h1 { margin: 0; font-size: clamp(26px, 5vw, 38px); color: var(--accent); letter-spacing: -0.02em; }
+  .overlay p { margin: 0; color: var(--muted); font-size: 14px; max-width: 440px; line-height: 1.5; }
+  .primary-btn { background: var(--accent); color: #11211d; border: 0; border-radius: 12px; padding: 12px 28px; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 #b87810; transition: transform .1s; }
+  .primary-btn:hover { transform: translateY(-1px); }
+  .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b87810; }
+
+  .wrong-box { width: 100%; max-width: 420px; max-height: 170px; overflow-y: auto; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; text-align: left; }
+  .wrong-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+  .wrong-row:last-child { border-bottom: 0; }
+  .wrong-row b { color: var(--accent); }
+  .save-mini { background: var(--line); color: var(--text); border: 0; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .save-mini:hover { background: var(--good); color: #0e1a17; }
+
+  textarea { width: 100%; max-width: 460px; height: 180px; border-radius: 12px; border: 2px solid var(--line); background: #0e1a17; color: var(--text); padding: 12px; font-size: 14px; font-family: inherit; user-select: text; }
+
+  /* 하단 선택지 버튼 */
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .choice-btn {
+    background: var(--panel); border: 2px solid var(--line); color: var(--text);
+    border-radius: 14px; padding: 16px 14px; font-size: 16px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left;
+    transition: border-color .12s, transform .08s, background .12s;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: #214038; transform: translateY(-2px); }
+  .choice-btn kbd { background: #0e1a17; border: 1px solid var(--line); color: var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 900; }
+  .choice-btn.correct { background: #14533d; border-color: var(--good); }
+  .choice-btn.wrong { background: #5c1e16; border-color: var(--point); }
+  @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } .choice-btn { padding: 13px 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="hud-group">
+      <span>SCORE <span class="badge" id="scoreEl">0</span></span>
+      <span>LV <span class="badge" id="levelEl">1</span></span>
+      <span class="combo" id="comboEl"></span>
+    </div>
+    <div class="hud-group">
+      <span class="lives" id="livesEl">❤️❤️❤️</span>
+      <button class="icon-btn" id="editOpenBtn">단어 편집</button>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="danger-line"></div>
+
+    <!-- 시작 화면 -->
+    <div class="overlay" id="startOverlay">
+      <h1>WORD ARCADE</h1>
+      <p>하늘에서 떨어지는 영어 단어가 바닥에 닿기 전에<br>알맞은 뜻을 골라 요격하세요! (키보드 1·2·3·4 지원)</p>
+      <p id="wordCountInfo" style="color:var(--accent);font-weight:700;"></p>
+      <button class="primary-btn" id="startBtn">GAME START</button>
+    </div>
+
+    <!-- 게임 오버 화면 -->
+    <div class="overlay" id="overOverlay" hidden>
+      <h1>GAME OVER</h1>
+      <p>최종 점수: <b id="finalScore" style="color:#fff;font-size:18px;">0</b> · 최고 기록: <b id="bestScore" style="color:var(--accent);font-size:18px;">0</b></p>
+      <div class="wrong-box" id="wrongBox" hidden></div>
+      <button class="primary-btn" id="retryBtn">다시 도전</button>
+    </div>
+
+    <!-- 단어 편집 화면 -->
+    <div class="overlay" id="editOverlay" hidden>
+      <h1 style="font-size:24px;">단어 편집</h1>
+      <p>한 줄에 하나씩 <b>영어, 뜻</b> 형식으로 입력하세요.</p>
+      <textarea id="wordInput"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button class="primary-btn" id="saveWordsBtn" style="padding:10px 20px;font-size:14px;">저장</button>
+        <button class="icon-btn" id="cancelEditBtn" style="padding:10px 18px;font-size:14px;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="choices" id="choices">
+    <button class="choice-btn" disabled><kbd>1</kbd><span>-</span></button>
+    <button class="choice-btn" disabled><kbd>2</kbd><span>-</span></button>
+    <button class="choice-btn" disabled><kbd>3</kbd><span>-</span></button>
+    <button class="choice-btn" disabled><kbd>4</kbd><span>-</span></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_WORDS = [
+    ["apple", "사과"], ["library", "도서관"], ["borrow", "빌리다"], ["careful", "조심하는"],
+    ["dangerous", "위험한"], ["early", "일찍"], ["exercise", "운동"], ["favorite", "가장 좋아하는"],
+    ["garden", "정원"], ["healthy", "건강한"], ["important", "중요한"], ["journey", "여행"],
+    ["kitchen", "부엌"], ["language", "언어"], ["mountain", "산"], ["neighbor", "이웃"],
+    ["popular", "인기 있는"], ["quiet", "조용한"], ["remember", "기억하다"], ["weather", "날씨"]
+  ].map(([en, ko]) => ({ en, ko }));
+
+  const STORAGE_KEY = "word-arcade-words-v1";
+  const BEST_KEY = "word-arcade-best-v1";
+
+  const $ = s => document.querySelector(s);
+  const arena = $("#arena"), choicesEl = $("#choices");
+  let words = loadWords();
+  let score = 0, level = 1, combo = 0, lives = 3, running = false, locked = false;
+  let current = null, meteorEl = null, y = -50, rafId = null, lastTime = 0, missed = [];
+
+  function loadWords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = parseLines(raw);
+        if (parsed.length >= 4) return parsed;
+      }
+    } catch {}
+    return DEFAULT_WORDS.slice();
+  }
+  function parseLines(text) {
+    return text.split(/\r?\n/).map(line => {
+      const m = line.trim().match(/^(.+?)\s*[,\t:=]\s*(.+)$/);
+      return m ? { en: m[1].trim(), ko: m[2].trim() } : null;
+    }).filter(Boolean);
+  }
+  function updateCountInfo() {
+    $("#wordCountInfo").textContent = `현재 단어 ${words.length}개 로드됨`;
+  }
+  updateCountInfo();
+
+  // 효과음 (Web Audio API)
+  const audioCtx = window.AudioContext ? new AudioContext() : null;
+  function beep(freq, dur, type = "sine") {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+  function speak(word) {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(word);
+      u.lang = "en-US"; u.rate = 0.92;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+  function floatMsg(text, x, yPos, color) {
+    const el = document.createElement("div");
+    el.className = "float-msg";
+    el.textContent = text;
+    el.style.left = x + "px"; el.style.top = yPos + "px"; el.style.color = color;
+    arena.appendChild(el);
+    setTimeout(() => el.remove(), 650);
+  }
+  function syncHud() {
+    $("#scoreEl").textContent = score;
+    $("#levelEl").textContent = level;
+    $("#comboEl").textContent = combo >= 2 ? `${combo} COMBO!` : "";
+    $("#livesEl").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+  }
+
+  function startGame() {
+    score = 0; level = 1; combo = 0; lives = 3; missed = []; running = true;
+    $("#startOverlay").hidden = true;
+    $("#overOverlay").hidden = true;
+    syncHud();
+    spawnWord();
+    lastTime = performance.now();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function spawnWord() {
+    if (meteorEl) meteorEl.remove();
+    locked = false;
+    current = words[Math.floor(Math.random() * words.length)];
+    const pool = words.filter(w => w.ko !== current.ko).sort(() => Math.random() - 0.5).slice(0, 3);
+    const opts = [current, ...pool].sort(() => Math.random() - 0.5);
+
+    meteorEl = document.createElement("div");
+    meteorEl.className = "meteor";
+    meteorEl.textContent = current.en;
+    meteorEl.onclick = () => speak(current.en);
+    const xPct = 22 + Math.random() * 56;
+    meteorEl.style.left = xPct + "%";
+    y = -50;
+    meteorEl.style.top = y + "px";
+    arena.appendChild(meteorEl);
+    speak(current.en);
+
+    choicesEl.innerHTML = opts.map((o, i) => `
+      <button class="choice-btn" data-ko="${o.ko.replace(/"/g, "&quot;")}">
+        <kbd>${i + 1}</kbd><span>${o.ko}</span>
+      </button>
+    `).join("");
+    choicesEl.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.onclick = () => handleAnswer(btn, btn.dataset.ko === current.ko);
+    });
+  }
+
+  function handleAnswer(btn, isOk) {
+    if (!running || locked || !current) return;
+    locked = true;
+    const rect = meteorEl.getBoundingClientRect(), aRect = arena.getBoundingClientRect();
+    const cx = rect.left - aRect.left + rect.width / 2, cy = Math.max(40, y);
+
+    if (isOk) {
+      btn.classList.add("correct");
+      combo++;
+      const gain = 10 + Math.min(combo, 5) * 2;
+      score += gain;
+      level = 1 + Math.floor(score / 100);
+      beep(660, 0.12, "triangle");
+      floatMsg(`+${gain}`, cx, cy, "#34d399");
+      meteorEl.classList.add("hit");
+    } else {
+      btn.classList.add("wrong");
+      choicesEl.querySelectorAll(".choice-btn").forEach(b => {
+        if (b.dataset.ko === current.ko) b.classList.add("correct");
+      });
+      combo = 0;
+      lives--;
+      if (!missed.some(m => m.en === current.en)) missed.push(current);
+      beep(180, 0.2, "sawtooth");
+      floatMsg(`MISS! (${current.ko})`, cx, cy, "#e85d44");
+      meteorEl.classList.add("miss");
+    }
+    syncHud();
+    setTimeout(() => {
+      if (lives <= 0) endGame();
+      else if (running) spawnWord();
+    }, isOk ? 280 : 650);
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    if (!locked && meteorEl) {
+      const speed = 42 + (level - 1) * 14;
+      y += speed * dt;
+      meteorEl.style.top = y + "px";
+      if (y + meteorEl.offsetHeight >= arena.clientHeight - 8) {
+        locked = true;
+        combo = 0; lives--;
+        if (!missed.some(m => m.en === current.en)) missed.push(current);
+        beep(150, 0.25, "sawtooth");
+        meteorEl.classList.add("miss");
+        syncHud();
+        setTimeout(() => {
+          if (lives <= 0) endGame();
+          else if (running) spawnWord();
+        }, 450);
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function endGame() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    if (meteorEl) meteorEl.remove();
+    const best = Math.max(score, Number(localStorage.getItem(BEST_KEY) || 0));
+    localStorage.setItem(BEST_KEY, String(best));
+    $("#finalScore").textContent = score;
+    $("#bestScore").textContent = best;
+
+    const wrongBox = $("#wrongBox");
+    if (missed.length) {
+      wrongBox.hidden = false;
+      wrongBox.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">틀린 단어 (${missed.length}개)</div>` +
+        missed.map(m => `
+          <div class="wrong-row">
+            <span><b>${m.en}</b> — ${m.ko}</span>
+            <button class="save-mini" data-en="${m.en}" data-ko="${m.ko}">＋ 저장</button>
+          </div>
+        `).join("");
+      wrongBox.querySelectorAll(".save-mini").forEach(b => {
+        b.onclick = () => {
+          b.textContent = "저장됨 ✓";
+          b.disabled = true;
+          window.parent.postMessage({
+            type: "SAVE_VOCAB", word: b.dataset.en, meaning: b.dataset.ko, exampleSentence: "", source: "words"
+          }, window.location.origin);
+        };
+      });
+    } else {
+      wrongBox.hidden = true;
+    }
+    $("#overOverlay").hidden = false;
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!running || locked) return;
+    if (/^[1-4]$/.test(e.key)) {
+      const btn = choicesEl.querySelectorAll(".choice-btn")[Number(e.key) - 1];
+      if (btn) btn.click();
+    }
+  });
+
+  $("#startBtn").onclick = startGame;
+  $("#retryBtn").onclick = startGame;
+  $("#editOpenBtn").onclick = () => {
+    running = false;
+    cancelAnimationFrame(rafId);
+    $("#wordInput").value = words.map(w => `${w.en}, ${w.ko}`).join("\n");
+    $("#editOverlay").hidden = false;
+  };
+  $("#cancelEditBtn").onclick = () => { $("#editOverlay").hidden = true; };
+  $("#saveWordsBtn").onclick = () => {
+    const parsed = parseLines($("#wordInput").value);
+    if (parsed.length < 4) { alert("최소 4개 이상의 단어를 '영어, 뜻' 형식으로 입력해 주세요."); return; }
+    words = parsed;
+    localStorage.setItem(STORAGE_KEY, $("#wordInput").value);
+    updateCountInfo();
+    $("#editOverlay").hidden = true;
+    $("#startOverlay").hidden = false;
+  };
+})();
+</script>
+</body>
+</html>
