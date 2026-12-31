@@ -1061,14 +1061,23 @@ function ClerkProviderWithRoutes() {
       <ClerkApiAuthBridge>
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
-            <Switch>
+           <Switch>
               <Route path="/" component={HomeRedirect} />
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
               <Route path="/quiz">
                 <main className="grain flex min-h-[100dvh] flex-col bg-[hsl(var(--background))] px-4 py-8 sm:px-8">
                   <div className="mx-auto flex w-full max-w-[1060px] flex-1 flex-col gap-8">
-                    <Logo />
+                    <div className="flex items-center justify-between gap-4 border-b border-[hsl(var(--border)/.7)] pb-4">
+                      <Logo />
+                      <Link
+                        href="/dashboard"
+                        data-testid="link-back-dashboard-quiz"
+                        className="button-pop inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3.5 py-2 text-xs font-bold text-[hsl(var(--foreground))] hover:border-[hsl(var(--accent)/.5)] hover:text-[hsl(var(--accent))]"
+                      >
+                        ← 오늘의 과제로 돌아가기
+                      </Link>
+                    </div>
                     <QuizPractice />
                   </div>
                   <SiteFooter />
@@ -1077,19 +1086,23 @@ function ClerkProviderWithRoutes() {
               <Route path="/quiz-admin">
                 <main className="grain flex min-h-[100dvh] flex-col bg-[hsl(var(--background))] px-4 py-8 sm:px-8">
                   <div className="mx-auto flex w-full max-w-[1060px] flex-1 flex-col gap-8">
-                    <Logo />
+                    <div className="flex items-center justify-between gap-4 border-b border-[hsl(var(--border)/.7)] pb-4">
+                      <Logo />
+                      <Link
+                        href="/dashboard"
+                        data-testid="link-back-dashboard-quiz-admin"
+                        className="button-pop inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3.5 py-2 text-xs font-bold text-[hsl(var(--foreground))] hover:border-[hsl(var(--accent)/.5)] hover:text-[hsl(var(--accent))]"
+                      >
+                        ← 오늘의 과제로 돌아가기
+                      </Link>
+                    </div>
                     <QuizAdmin />
                   </div>
                   <SiteFooter />
                 </main>
               </Route>
               <Route component={LearningPortal} />
-                    <Route path="/phonics">
-          <div className="w-full h-full min-h-[calc(100vh-4rem)] flex flex-col bg-amber-50 rounded-2xl overflow-hidden shadow-sm">
-            <iframe src="/phonics.html" title="파닉스" className="w-full flex-1 border-0 min-h-[850px]" />
-          </div>
-        </Route>
-      </Switch>
+            </Switch>
             <Toaster />
           </TooltipProvider>
         </QueryClientProvider>
