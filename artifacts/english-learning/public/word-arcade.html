@@ -103,6 +103,7 @@
   .choice-btn.correct { background: #14533d; border-color: var(--good); }
   .choice-btn.wrong { background: #5c1e16; border-color: var(--point); }
   @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } .choice-btn { padding: 12px; } }
+  :fullscreen .wrap { max-width: none; padding: 16px 28px; }
 </style>
 </head>
 <body>
@@ -117,6 +118,7 @@
       <span class="lives" id="livesEl">❤️❤️❤️</span>
       <button class="icon-btn" id="folderToggleBtn">📁 단어장</button>
       <button class="icon-btn" id="soundBtn" title="효과음 켜기/끄기">🔊 소리</button>
+      <button class="icon-btn" id="fullBtn" title="전체화면 전환">⛶ 전체화면</button>
       <button class="icon-btn" id="editOpenBtn">편집</button>
     </div>
   </div>
@@ -354,8 +356,31 @@
     $("#comboEl").textContent = combo >= 2 ? `${combo} COMBO!` : "";
     $("#livesEl").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
   }
-
+/* ---------- 전체화면 전환 ---------- */
+  function syncFullBtn() {
+    const isFull = !!document.fullscreenElement;
+    const b = $("#fullBtn");
+    if (b) b.textContent = isFull ? "✕ 창모드" : "⛶ 전체화면";
+  }
+  async function enterFullscreen() {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch {}
+  }
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await enterFullscreen();
+    } catch {}
+  }
+  const fullBtnEl = $("#fullBtn");
+  if (fullBtnEl) fullBtnEl.onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", syncFullBtn);
   function startGame() {
+    enterFullscreen();
     score = 0; level = 1; combo = 0; lives = 3; missed = []; running = true;
     $("#startOverlay").hidden = true;
     $("#overOverlay").hidden = true;

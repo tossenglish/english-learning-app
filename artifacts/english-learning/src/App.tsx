@@ -867,6 +867,7 @@ function WordPracticePage() {
     <iframe
       src={`${import.meta.env.BASE_URL}word-practice.html`}
       title="단어 연습장"
+      allowFullScreen
       className="h-[80vh] min-h-[560px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
     />
   );
