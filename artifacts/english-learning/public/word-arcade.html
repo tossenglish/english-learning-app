@@ -146,6 +146,7 @@
     <div class="overlay" id="overOverlay" hidden>
       <h1>GAME OVER</h1>
       <p>최종 점수: <b id="finalScore" style="color:#fff;font-size:18px;">0</b> · 최고 기록: <b id="bestScore" style="color:var(--accent);font-size:18px;">0</b></p>
+      <div class="wrong-box" id="rankBox" style="max-height:130px;"></div>
       <div class="wrong-box" id="wrongBox" hidden></div>
       <button class="primary-btn" id="retryBtn">다시 도전</button>
     </div>
@@ -518,6 +519,58 @@
       });
     } else {
       wrongBox.hidden = true;
+    }
+    // --- TOP 3 랭킹 저장 및 조회 ---
+    const rankBox = $("#rankBox");
+    if (rankBox) {
+      rankBox.innerHTML = `<div style="font-size:12px;color:var(--muted);">🏆 랭킹 불러오는 중...</div>`;
+
+      const playerName =
+        localStorage.getItem("word-arcade-player") || "익명 학생";
+
+      const syncRanking = async () => {
+        try {
+          if (score > 0) {
+            await fetch("/api/learning-evaluations", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                userId: playerName,
+                level: DIFF_CONFIG[diff].label,
+                vocabScore: score,
+                quizScore: 0,
+                dictationScore: 0,
+                writingScore: 0,
+                speakingScore: 0,
+              }),
+            });
+          }
+
+          const res = await fetch("/api/learning-evaluations/ranking");
+          const top3 = res.ok ? await res.json() : [];
+
+          if (!Array.isArray(top3) || top3.length === 0) {
+            rankBox.innerHTML = `<div style="font-size:12px;color:var(--muted);">아직 랭킹 기록이 없어요.</div>`;
+            return;
+          }
+
+          rankBox.innerHTML =
+            `<div style="font-size:12px;color:var(--accent);font-weight:800;margin-bottom:6px;">🏆 TOP 3 랭킹</div>` +
+            top3
+              .map(
+                (item) => `
+                <div class="wrong-row">
+                  <span><b>${item.rank}등</b> ${item.userId} <span style="color:var(--muted);font-size:11px;">(${item.level})</span></span>
+                  <span style="color:var(--good);font-weight:800;">${item.totalScore}점</span>
+                </div>`
+              )
+              .join("");
+        } catch (err) {
+          rankBox.innerHTML = `<div style="font-size:12px;color:var(--muted);">랭킹을 불러오지 못했어요.</div>`;
+        }
+      };
+
+      syncRanking();
     }
     $("#overOverlay").hidden = false;
   }
