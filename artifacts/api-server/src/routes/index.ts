@@ -10,7 +10,7 @@ import attendanceRouter from "./attendance";
 import wordsRouter from "./words";
 import quizRouter from "./quiz";
 import contentLibraryRouter from "./content-library";
-
+import vocabularyRouter from "./vocabulary";
 const router: IRouter = Router();
 
 router.use(healthRouter);
@@ -24,5 +24,5 @@ router.use(attendanceRouter);
 router.use(wordsRouter);
 router.use(quizRouter);
 router.use(contentLibraryRouter);
-
+router.use(vocabularyRouter);
 export default router;

@@ -58,7 +58,14 @@ import {
 } from '@/lib/learning-content';
 
 type Level = 'Beginner' | 'Intermediate' | 'Advanced';
-
+type VocabItem = {
+  id: number;
+  word: string;
+  meaning: string;
+  exampleSentence: string;
+  source: string;
+  createdAt: string;
+};
 function normalizeFallbackWordQuiz(fallback: LearnContent): LearnContent {
   const correctMeaning = fallback.shortMeaning.trim() || fallback.correctMeaning;
   const options = [
@@ -741,19 +748,93 @@ function Learn({ level, onLevelChange, cardFlipped, setCardFlipped, quizAnswer, 
   );
 }
 
-function Vocabulary({ learned, onRemove, content }: { learned: boolean; onRemove: () => void; content: LearnContent }) {
+function Vocabulary({
+  items,
+  onRemove,
+  onListenWord,
+}: {
+  items: VocabItem[];
+  onRemove: (id: number) => void;
+  onListenWord: (word: string) => void;
+}) {
+  const sourceLabel = (source: string) => {
+    if (source === 'books') return 'TOSS BOOKS';
+    if (source === 'words') return '단어 연습장';
+    return '오늘의 과제';
+  };
+
   return (
     <div className="mx-auto max-w-[1080px] space-y-8">
-      <section className="rise-in flex items-end justify-between gap-4"><div><p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--accent))]">Your collection</p><h1 className="text-3xl font-bold tracking-[-.05em] sm:text-4xl">나의 단어장<span className="text-[hsl(var(--accent))]">.</span></h1><p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">배운 단어는 다시 만날수록 내 것이 돼요.</p></div><div className="flex items-end gap-3"><img src={`${basePath}/english-mascot-trio-transparent.png`} alt="" aria-hidden="true" className="mascot-art hidden w-28 object-contain sm:block" /><span className="rounded-full bg-[hsl(var(--secondary))] px-3 py-2 font-mono text-xs font-bold text-[hsl(var(--secondary-foreground))]" data-testid="text-vocabulary-count">{learned ? '1 word' : '0 words'}</span></div></section>
-      {learned ? <section className="rise-in stagger-1 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="card-lift relative overflow-hidden rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6" data-testid="card-vocabulary-serendipity">
-          <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[hsl(var(--secondary)/.6)]" />
-          <div className="relative flex items-start justify-between"><span className="rounded-full bg-[hsl(var(--muted))] px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[.13em] text-[hsl(var(--muted-foreground))]">noun</span><button type="button" onClick={onRemove} data-testid="button-remove-serendipity" className="rounded-lg p-1.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--destructive))]" aria-label="단어장에서 삭제"><X size={16} /></button></div>
-           <p className="relative mt-8 text-3xl font-bold tracking-[-.06em]" data-testid="text-saved-serendipity">{content.word}</p><p className="relative mt-1 text-sm font-semibold text-[hsl(var(--accent))]">{content.shortMeaning}</p><p className="relative mt-5 border-l-2 border-[hsl(var(--accent)/.6)] pl-3 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">{content.exampleSentence}</p>
-          <div className="mt-7 flex items-center gap-2 border-t border-[hsl(var(--border))] pt-4 text-[10px] font-bold text-[hsl(var(--secondary-foreground))]"><CheckCircle2 size={14} /> 오늘 배운 단어</div>
-        </article>
-        <div className="flex min-h-[250px] flex-col items-center justify-center rounded-[26px] border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card)/.45)] p-6 text-center"><span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]"><Sparkles size={19} /></span><p className="text-sm font-bold">더 많이 모아볼까요?</p><p className="mt-1 max-w-[220px] text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">매일 하나씩만 저장해도 한 달 뒤엔 30개의 이야기가 생겨요.</p><Link href="/learn" data-testid="link-vocabulary-keep-learning" className="mt-4 text-xs font-bold text-[hsl(var(--accent))] hover:underline">계속 배우기 <ArrowRight className="ml-1 inline" size={13} /></Link></div>
-      </section> : <section className="rise-in stagger-1 flex min-h-[420px] flex-col items-center justify-center rounded-[30px] border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card)/.48)] px-6 text-center"><span className="float-soft flex h-16 w-16 items-center justify-center rounded-[22px] bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]"><Layers3 size={27} /></span><h2 className="mt-6 text-xl font-bold" data-testid="text-vocabulary-empty">아직 저장한 단어가 없어요</h2><p className="mt-2 max-w-sm text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">오늘의 단어를 배우고 단어장에 저장해보세요.<br />작은 기록이 오래 남는 실력이 돼요.</p><Link href="/learn" data-testid="link-vocabulary-empty-cta" className="button-pop mt-7 inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 py-3.5 text-sm font-bold text-[hsl(var(--primary-foreground))]">첫 단어 배우기 <ArrowRight size={16} /></Link></section>}
+      <section className="rise-in flex items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--accent))]">Your collection</p>
+          <h1 className="text-3xl font-bold tracking-[-.05em] sm:text-4xl">나의 단어장<span className="text-[hsl(var(--accent))]">.</span></h1>
+          <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">배운 단어는 다시 만날수록 내 것이 돼요.</p>
+        </div>
+        <div className="flex items-end gap-3">
+          <img src={`${basePath}/english-mascot-trio-transparent.png`} alt="" aria-hidden="true" className="mascot-art hidden w-28 object-contain sm:block" />
+          <span className="rounded-full bg-[hsl(var(--secondary))] px-3 py-2 font-mono text-xs font-bold text-[hsl(var(--secondary-foreground))]" data-testid="text-vocabulary-count">
+            {items.length} {items.length === 1 ? 'word' : 'words'}
+          </span>
+        </div>
+      </section>
+
+      {items.length > 0 ? (
+        <section className="rise-in stagger-1 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <article key={item.id} className="card-lift relative overflow-hidden rounded-[26px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6">
+              <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[hsl(var(--secondary)/.6)]" />
+              <div className="relative flex items-start justify-between">
+                <span className="rounded-full bg-[hsl(var(--muted))] px-2.5 py-1 font-mono text-[10px] font-bold text-[hsl(var(--muted-foreground))]">
+                  {sourceLabel(item.source)}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onListenWord(item.word)}
+                    className="rounded-lg p-1.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--accent))]"
+                    aria-label="발음 듣기"
+                  >
+                    <Volume2 size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(item.id)}
+                    className="rounded-lg p-1.5 text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--destructive))]"
+                    aria-label="단어장에서 삭제"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+              <p className="relative mt-6 text-3xl font-bold tracking-[-.04em]">{item.word}</p>
+              <p className="relative mt-1 text-base font-semibold text-[hsl(var(--accent))]">{item.meaning}</p>
+              {item.exampleSentence && (
+                <p className="relative mt-4 border-l-2 border-[hsl(var(--accent)/.6)] pl-3 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+                  {item.exampleSentence}
+                </p>
+              )}
+              <div className="mt-6 flex items-center gap-2 border-t border-[hsl(var(--border))] pt-3.5 text-[10px] font-bold text-[hsl(var(--secondary-foreground))]">
+                <CheckCircle2 size={14} /> 내 계정에 저장됨
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <section className="rise-in stagger-1 flex min-h-[420px] flex-col items-center justify-center rounded-[30px] border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card)/.48)] px-6 text-center">
+          <span className="float-soft flex h-16 w-16 items-center justify-center rounded-[22px] bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]">
+            <Layers3 size={27} />
+          </span>
+          <h2 className="mt-6 text-xl font-bold" data-testid="text-vocabulary-empty">아직 저장한 단어가 없어요</h2>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">
+            TOSS BOOKS 영한사전이나 단어 연습장에서 단어를 저장해보세요.<br />
+            작은 기록이 오래 남는 실력이 돼요.
+          </p>
+          <Link href="/books" data-testid="link-vocabulary-empty-cta" className="button-pop mt-7 inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-5 py-3.5 text-sm font-bold text-[hsl(var(--primary-foreground))]">
+            책 읽으러 가기 <ArrowRight size={16} />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
@@ -790,8 +871,56 @@ function WordPracticePage() {
   );
 }
 
-function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFlipped, setCardFlipped, quizAnswer, setQuizAnswer, onMarkLearned, listening, onListen, onRemove, metrics, onPassageProgress, content, quizContent, quizPosition, quizTotal, hasNextQuizWord, onNextQuizWord }: {
-              level: Level; onLevelChange: (level: Level) => void; learned: boolean; onStart: (assignment?: Assignment) => Promise<void>; isAdmin: boolean; cardFlipped: boolean; setCardFlipped: (flipped: boolean) => void; quizAnswer: string | null; setQuizAnswer: (answer: string) => void; onMarkLearned: () => void; listening: boolean; onListen: () => void; onRemove: () => void; metrics: LearningMetrics; onPassageProgress: (evaluation: PassageEvaluation) => void; content: LearnContent; quizContent: LearnContent; quizPosition: number; quizTotal: number; hasNextQuizWord: boolean; onNextQuizWord: () => void;
+function RouterContent({
+  level,
+  onLevelChange,
+  learned,
+  onStart,
+  isAdmin,
+  cardFlipped,
+  setCardFlipped,
+  quizAnswer,
+  setQuizAnswer,
+  onMarkLearned,
+  listening,
+  onListen,
+  onRemove,
+  metrics,
+  onPassageProgress,
+  content,
+  quizContent,
+  quizPosition,
+  quizTotal,
+  hasNextQuizWord,
+  onNextQuizWord,
+  vocabItems,
+  onRemoveVocab,
+  onListenWord,
+}: {
+  level: Level;
+  onLevelChange: (level: Level) => void;
+  learned: boolean;
+  onStart: (assignment?: Assignment) => Promise<void>;
+  isAdmin: boolean;
+  cardFlipped: boolean;
+  setCardFlipped: (flipped: boolean) => void;
+  quizAnswer: string | null;
+  setQuizAnswer: (answer: string) => void;
+  onMarkLearned: () => void;
+  listening: boolean;
+  onListen: () => void;
+  onRemove: () => void;
+  metrics: LearningMetrics;
+  onPassageProgress: (evaluation: PassageEvaluation) => void;
+  content: LearnContent;
+  quizContent: LearnContent;
+  quizPosition: number;
+  quizTotal: number;
+  hasNextQuizWord: boolean;
+  onNextQuizWord: () => void;
+  vocabItems: VocabItem[];
+  onRemoveVocab: (id: number) => void;
+  onListenWord: (word: string) => void;
 }) {
   return <Switch>
     <Route path="/dashboard"><Home level={level} onLevelChange={onLevelChange} onStart={onStart} isAdmin={isAdmin} /></Route>
@@ -800,7 +929,7 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
     <Route path="/reading"><Redirect to="/dashboard" /></Route>
     <Route path="/classroom"><Redirect to="/dashboard" /></Route>
     <Route path="/words"><WordPracticePage /></Route>
-    <Route path="/vocabulary"><Vocabulary learned={learned} onRemove={onRemove} content={content} /></Route>
+    <Route path="/vocabulary"><Vocabulary items={vocabItems} onRemove={onRemoveVocab} onListenWord={onListenWord} /></Route>
     <Route path="/progress"><Progress learned={learned} /></Route>
     <Route path="/report"><LearningReport level={level} metrics={metrics} /></Route>
     <Route path="/admin"><AdminUpload /></Route>
@@ -810,7 +939,7 @@ function RouterContent({ level, onLevelChange, learned, onStart, isAdmin, cardFl
         <iframe src="/phonics.html" title="파닉스" className="w-full flex-1 border-0 min-h-[850px]" />
       </div>
     </Route>
-        <Route path="/books">
+    <Route path="/books">
       <iframe
         src={`${import.meta.env.BASE_URL}toss-books.html`}
         title="TOSS BOOKS"
@@ -848,6 +977,79 @@ function LearningPortal() {
   const [hasListened, setHasListened] = useState(false);
   const [passageEvaluation, setPassageEvaluation] = useState<PassageEvaluation>(emptyPassageEvaluation);
   const [location, setLocation] = useLocation();
+  const [vocabItems, setVocabItems] = useState<VocabItem[]>([]);
+
+  const loadVocabulary = useCallback(() => {
+    apiFetch('/api/vocabulary', { credentials: 'include' })
+      .then(async (res) => (res.ok ? (res.json() as Promise<VocabItem[]>) : []))
+      .then((rows) => setVocabItems(rows))
+      .catch(() => {});
+  }, []);
+
+  const saveVocabulary = useCallback(async (payload: {
+    word: string;
+    meaning: string;
+    exampleSentence?: string;
+    source: string;
+  }) => {
+    const res = await apiFetch('/api/vocabulary', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) loadVocabulary();
+    return res.ok;
+  }, [loadVocabulary]);
+
+  const removeVocabulary = useCallback(async (id: number) => {
+    const res = await apiFetch(`/api/vocabulary/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      setVocabItems((prev) => prev.filter((item) => item.id !== id));
+    }
+  }, []);
+
+  const listenVocabWord = useCallback((word: string) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }, []);
+
+  useEffect(() => {
+    loadVocabulary();
+  }, [loadVocabulary, location]);
+
+  useEffect(() => {
+    const onMessage = async (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as {
+        type?: string;
+        word?: string;
+        meaning?: string;
+        exampleSentence?: string;
+        source?: string;
+      };
+      if (data?.type !== 'SAVE_VOCAB' || !data.word || !data.meaning) return;
+      const ok = await saveVocabulary({
+        word: data.word,
+        meaning: data.meaning,
+        exampleSentence: data.exampleSentence,
+        source: data.source || 'books',
+      });
+      if (event.source && 'postMessage' in event.source) {
+        (event.source as Window).postMessage({ type: 'SAVE_VOCAB_RESULT', word: data.word, ok }, event.origin);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [saveVocabulary]);
+
   const handlePassageProgress = useCallback((evaluation: PassageEvaluation) => {
     setPassageEvaluation(evaluation);
   }, []);
@@ -981,7 +1183,16 @@ function LearningPortal() {
                 setQuizAnswer(answer);
                 setQuizAttempts((attempts) => attempts + 1);
               }}
-              onMarkLearned={() => { setLearned(true); setCardFlipped(true); }}
+              onMarkLearned={() => {
+                setLearned(true);
+                setCardFlipped(true);
+                void saveVocabulary({
+                  word: quizContent.word,
+                  meaning: quizContent.shortMeaning,
+                  exampleSentence: quizContent.exampleSentence,
+                  source: 'learn',
+                });
+              }}
               listening={listening}
               onListen={() => {
                 if (!('speechSynthesis' in window)) {
@@ -1013,6 +1224,9 @@ function LearningPortal() {
               quizTotal={quizSequence.length}
               hasNextQuizWord={quizIndex < quizSequence.length - 1}
               onNextQuizWord={nextQuizWord}
+              vocabItems={vocabItems}
+              onRemoveVocab={(id) => { void removeVocabulary(id); }}
+              onListenWord={listenVocabWord}
             />
           </Shell>
         </ErrorBoundary>

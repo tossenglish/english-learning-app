@@ -196,7 +196,7 @@
   .dict-word-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
   .dict-word{font-family:'Lora','Gowun Batang',serif;font-size:21px;font-weight:700;color:var(--white);word-break:break-word}
   .dict-phon{font-size:13px;color:var(--soft);font-family:sans-serif}
-  .dict-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .dict-actions{display:flex;align-items:center;gap:4px;flex-shrink:0} 
   .dict-icon-btn{background:var(--navy);border:1.5px solid var(--line);color:var(--white);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
   .dict-icon-btn:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
   .dict-close{background:transparent;border:0;color:var(--soft);font-size:18px;line-height:1;padding:2px 6px}
@@ -344,6 +344,7 @@
       <span class="dict-phon" id="dictPhon"></span>
     </div>
     <div class="dict-actions">
+      <button type="button" class="dict-icon-btn" id="dictSaveBtn" title="내 단어장에 저장">＋ 저장</button>
       <button type="button" class="dict-icon-btn" id="dictSpeakBtn" title="발음 다시 듣기">🔊 듣기</button>
       <button type="button" class="dict-close" id="dictCloseBtn" title="닫기">×</button>
     </div>
@@ -939,7 +940,27 @@
   const dictFootEl = $('#dictFoot');
   const dictCache = new Map();
   let currentDictWord = '', dictReqId = 0;
-
+  let currentDictMeaning = '', currentDictExample = '';
+  const dictSaveBtn = $('#dictSaveBtn');
+  if (dictSaveBtn) {
+    dictSaveBtn.onclick = () => {
+      if (!currentDictWord || !currentDictMeaning) return;
+      dictSaveBtn.textContent = '저장 중...';
+      window.parent.postMessage({
+        type: 'SAVE_VOCAB',
+        word: currentDictWord,
+        meaning: currentDictMeaning,
+        exampleSentence: currentDictExample,
+        source: 'books'
+      }, window.location.origin);
+    };
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'SAVE_VOCAB_RESULT' && dictSaveBtn) {
+      dictSaveBtn.textContent = e.data.ok ? '✓ 저장됨' : '＋ 저장';
+    }
+  });
   const POS_KO = {
     noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사',
     pronoun: '대명사', preposition: '전치사', conjunction: '접속사',
@@ -1080,6 +1101,9 @@
     }
 
     dictBodyEl.innerHTML = html;
+    currentDictMeaning = info.wordKo || (info.items[0] && info.items[0].koDef) || '';
+    currentDictExample = (info.items[0] && info.items[0].example) || '';
+    if (dictSaveBtn) dictSaveBtn.textContent = '＋ 저장';
     positionDict(sp);
   }
 
