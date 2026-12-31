@@ -11,6 +11,8 @@ import wordsRouter from "./words";
 import quizRouter from "./quiz";
 import contentLibraryRouter from "./content-library";
 import vocabularyRouter from "./vocabulary";
+import learningEvaluationsRouter from "./learning-evaluations";
+
 const router: IRouter = Router();
 
 router.use(healthRouter);
@@ -25,4 +27,6 @@ router.use(wordsRouter);
 router.use(quizRouter);
 router.use(contentLibraryRouter);
 router.use(vocabularyRouter);
+router.use(learningEvaluationsRouter);
+
 export default router;
