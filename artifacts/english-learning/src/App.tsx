@@ -278,7 +278,10 @@ function Logo({ inverse = false }: { inverse?: boolean }) {
 
 function SiteFooter() {
   return (
-    <footer data-testid="text-site-footer" className="w-full py-3 text-center text-[36px] font-medium leading-tight tracking-wide text-[hsl(var(--muted-foreground))]">
+    <footer
+      data-testid="text-site-footer"
+      className="w-full border-t border-[hsl(var(--border)/.5)] py-6 text-center text-xs font-medium tracking-wider text-[hsl(var(--muted-foreground))]"
+    >
       토스일곡아이들
     </footer>
   );
