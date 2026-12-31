@@ -477,6 +477,7 @@ function Sidebar({ location }: { location: string }) {
           <NavItem href="/quiz" label="문제풀이" icon={ClipboardList} active={location === '/quiz'} />
           <NavItem href="/words" label="단어 연습장" icon={WordsIcon} active={location === '/words'} />
           <NavItem href="/arcade" label="단어 게임" icon={Flame} active={location === '/arcade'} />
+          <NavItem href="/writing-note" label="영작 노트" icon={BookOpen} active={location === '/writing-note'} />
           <NavItem href="/vocabulary" label="단어장" icon={Layers3} active={location === '/vocabulary'} />
           <NavItem href="/progress" label="나의 기록" icon={BarChart3} active={location === '/progress'} />
           <NavItem href="/report" label="학습 평가" icon={Target} active={location === '/report'} />
@@ -936,6 +937,13 @@ function RouterContent({
         src={`${import.meta.env.BASE_URL}word-arcade.html`}
         title="단어 게임"
         className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-[#11211d]"
+      />
+    </Route>
+    <Route path="/writing-note">
+      <iframe
+        src={`${import.meta.env.BASE_URL}writing-note.html`}
+        title="영작 노트"
+        className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
       />
     </Route>
     <Route path="/vocabulary"><Vocabulary items={vocabItems} onRemove={onRemoveVocab} onListenWord={onListenWord} /></Route>
