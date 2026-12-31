@@ -214,7 +214,26 @@
   .dict-foot{display:flex;gap:6px;padding-top:6px;border-top:1.5px solid var(--line)}
   .dict-link{flex:1;text-align:center;text-decoration:none;font-size:12px;font-weight:600;color:var(--soft);background:var(--navy);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;transition:all .15s}
   .dict-link:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-
+/* ---------- 전체화면일 때 책 시원하게 확대 ---------- */
+  :fullscreen .r-top,
+  :fullscreen .r-bottom {
+    max-width: none;
+    padding: 8px 24px;
+  }
+  :fullscreen .hint {
+    display: none;
+  }
+  :fullscreen .stage {
+    padding: 4px 16px 8px;
+  }
+  :fullscreen .book {
+    max-width: 96vw;
+    max-height: calc(100vh - 108px);
+    height: 100%;
+  }
+  :fullscreen .page {
+    padding: 36px 48px 28px;
+  }
   @media (max-width:640px){
     .r-top{flex-wrap:wrap;padding:10px 14px}
     .r-title{order:3;flex-basis:100%}
