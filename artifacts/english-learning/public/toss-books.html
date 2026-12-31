@@ -292,6 +292,7 @@
       <button class="btn" id="fsDown" title="글자 작게">가−</button>
       <button class="btn" id="fsUp" title="글자 크게">가+</button>
       <button class="btn" id="listen">🔊 읽어주기</button>
+      <button class="btn" id="fullBtn" title="전체화면 전환">⛶ 전체화면</button>
     </div>
   </div>
   <div class="stage" id="stage">
@@ -301,9 +302,16 @@
       <div class="page-text measure" id="measure"></div>
     </div>
   </div>
-  <div class="r-bottom">
+ <div class="r-bottom">
     <button class="btn" id="prev">‹ 이전</button>
-    <div class="progress"><div class="bar"><span id="bar"></span></div><span id="pageInfo"></span></div>
+    <div class="progress">
+      <div class="bar" id="barWrap" title="클릭해서 원하는 페이지로 이동"><span id="bar"></span></div>
+      <div class="page-jump" style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
+        <input id="pageInput" type="number" min="1" value="1" aria-label="이동할 페이지 번호"
+          style="width:52px;padding:4px 6px;text-align:center;font-size:13px;font-weight:700;border-radius:8px;">
+        <span id="pageTotal" style="font-size:13px;font-weight:700;color:var(--soft);">/ 1</span>
+      </div>
+    </div>
     <button class="btn" id="next">다음 ›</button>
   </div>
   <p class="hint">좌우 페이지 여백을 클릭하거나 ← → 키로 넘길 수 있어요 · 단어를 누르면 발음과 영한사전이 열려요</p>
@@ -714,6 +722,7 @@
     paras.forEach(p => { offsets.push(acc); acc += p.words.length; });
     $('#rTitle').textContent = b.title || '';
     $('#rSub').textContent = [b.author, b.level].filter(Boolean).join(' · ');
+    enterFullscreen();
     show('reader');
     try { await document.fonts.ready; } catch(e){}
     const saved = b.id && (store.get('reading-progress') || {})[b.id];
@@ -1083,8 +1092,13 @@
   };
   if (synth) synth.getVoices();
 
-  $('#rBack').onclick = () => { stopSpeak(); closeDict(); library.render(); show('library'); };
-
+$('#rBack').onclick = () => {
+  stopSpeak();
+  closeDict();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  library.render();
+  show('library');
+};
   library.reload()
     .then(() => { libStatus.textContent = ''; })
     .catch(e => {
