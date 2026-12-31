@@ -689,7 +689,15 @@
     fillPage(L, idx);
     if (spread) fillPage(R, idx + 1);
     const end = Math.min(idx + step(), pages.length);
-    $('#pageInfo').textContent = (end - idx > 1 ? `${idx + 1}–${end}` : `${idx + 1}`) + ` / ${pages.length}`;
+    const pageInput = $('#pageInput');
+    const pageTotal = $('#pageTotal');
+    if (pageInput) {
+      pageInput.value = idx + 1;
+      pageInput.max = pages.length;
+    }
+    if (pageTotal) {
+      pageTotal.textContent = `/ ${pages.length}`;
+    }
     $('#bar').style.width = (end / pages.length * 100) + '%';
     $('#prev').disabled = idx === 0;
     $('#next').disabled = end >= pages.length;
@@ -759,6 +767,57 @@
   }
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
+  /* ---------- 원하는 페이지로 바로 이동 ---------- */
+  function jumpToPage(p){
+    const target = Math.max(1, Math.min(pages.length, parseInt(p, 10) || 1)) - 1;
+    closeDict();
+    stopSpeak();
+    idx = spread ? target - (target % 2) : target;
+    render();
+  }
+  const pageInputEl = $('#pageInput');
+  if (pageInputEl) {
+    pageInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        jumpToPage(e.target.value);
+        e.target.blur();
+      }
+    });
+    pageInputEl.addEventListener('change', e => jumpToPage(e.target.value));
+  }
+  const barWrapEl = $('#barWrap');
+  if (barWrapEl) {
+    barWrapEl.addEventListener('click', e => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      jumpToPage(Math.ceil(ratio * pages.length));
+    });
+  }
+
+  /* ---------- 전체화면 전환 ---------- */
+  function syncFullBtn(){
+    const isFull = !!document.fullscreenElement;
+    const b = $('#fullBtn');
+    if (b) b.textContent = isFull ? '✕ 창모드' : '⛶ 전체화면';
+  }
+  async function enterFullscreen(){
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch (e) {}
+  }
+  async function toggleFullscreen(){
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await enterFullscreen();
+    } catch (e) {}
+  }
+  const fullBtnEl = $('#fullBtn');
+  if (fullBtnEl) fullBtnEl.onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', syncFullBtn);
   document.addEventListener('keydown', e => {
     if (!$('#reader').classList.contains('active')) return;
     if (e.key === 'Escape' && dictPop.classList.contains('open')) { closeDict(); return; }
