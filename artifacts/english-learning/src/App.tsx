@@ -874,11 +874,6 @@ function WordPracticePage() {
     />
   );
 }
-allowFullScreen
-      className="h-[80vh] min-h-[560px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
-    />
-  );
-}
 
 function PigArcherGamePage({ level }: { level: Level }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
