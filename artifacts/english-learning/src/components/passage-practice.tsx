@@ -1525,7 +1525,7 @@ export default function PassagePractice({
             </p>
           )}
 
-          <article className="min-w-0 rounded-[30px] bg-[hsl(var(--sidebar))] p-7 text-[hsl(var(--sidebar-foreground))] shadow-[var(--shadow-md)] sm:p-10 lg:p-12">
+          <article className="min-w-0 rounded-[30px] bg-[hsl(var(--sidebar))] p-5 text-[hsl(var(--sidebar-foreground))] shadow-[var(--shadow-md)] sm:p-7 lg:p-8">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-primary))]">
@@ -1557,10 +1557,10 @@ export default function PassagePractice({
               </span>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-[hsl(var(--sidebar-foreground)/.12)] bg-[hsl(var(--sidebar-accent)/.5)] p-4">
-{isWordLearningMode ? (
-                <div className="space-y-4" data-testid="section-word-learning">
-                  <p className="text-xs leading-relaxed text-[hsl(var(--sidebar-foreground)/.7)]">
+            <div className="mt-5 rounded-2xl border border-[hsl(var(--sidebar-foreground)/.12)] bg-[hsl(var(--sidebar-accent)/.5)] p-5 sm:p-6">
+              {isWordLearningMode ? (
+                <div className="space-y-5" data-testid="section-word-learning">
+                  <p className="text-center text-sm leading-relaxed text-[hsl(var(--sidebar-foreground)/.75)]">
                     카드를 누르거나 &lsquo;뜻 확인하기&rsquo; 버튼을 눌러 뒤집어보세요. 뜻을 확인한 뒤 배웠다고 표시해요.
                   </p>
 
@@ -1586,23 +1586,23 @@ export default function PassagePractice({
                         transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
                         transform: showAnswer ? 'rotateY(180deg)' : 'rotateY(0deg)',
                       }}
-                      className="relative min-h-[180px] w-full sm:min-h-[210px]"
+                      className="relative min-h-[210px] w-full sm:min-h-[240px]"
                     >
                       {/* 앞면: 영어 단어 */}
                       <div
                         style={{ backfaceVisibility: 'hidden' }}
                         className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[hsl(var(--sidebar-foreground)/.16)] bg-[hsl(var(--sidebar))] p-6 text-center shadow-inner"
                       >
-                        <p className="font-mono text-[10px] font-bold uppercase tracking-[.16em] text-[hsl(var(--sidebar-primary))]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-primary))]">
                           Word card
                         </p>
                         <p
-                          className="mt-3 break-words text-3xl font-bold tracking-[-.04em] sm:text-4xl"
+                          className="mt-4 break-words text-5xl font-bold tracking-[-.04em] sm:text-6xl"
                           data-testid="text-word-learning-card"
                         >
                           {current.english}
                         </p>
-                        <p className="mt-4 text-xs font-semibold text-[hsl(var(--sidebar-foreground)/.45)]">
+                        <p className="mt-4 text-sm font-semibold text-[hsl(var(--sidebar-foreground)/.5)]">
                           카드를 눌러 뜻을 확인해보세요
                         </p>
                       </div>
@@ -1615,37 +1615,37 @@ export default function PassagePractice({
                         }}
                         className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border-2 border-[hsl(var(--sidebar-primary)/.6)] bg-[hsl(var(--sidebar-primary)/.12)] p-6 text-center shadow-inner"
                       >
-                        <p className="font-mono text-[10px] font-bold uppercase tracking-[.16em] text-[hsl(var(--sidebar-primary))]">
+                        <p className="font-mono text-xs font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-primary))]">
                           Meaning
                         </p>
                         <p
-                          className="mt-3 break-words text-2xl font-bold tracking-[-.02em] text-[hsl(var(--sidebar-primary))] sm:text-3xl"
+                          className="mt-4 break-words text-4xl font-bold tracking-[-.02em] text-[hsl(var(--sidebar-primary))] sm:text-5xl"
                           data-testid="text-word-learning-meaning"
                         >
                           {current.korean}
                         </p>
-                        <p className="mt-3 text-sm font-semibold text-[hsl(var(--sidebar-foreground)/.65)]">
+                        <p className="mt-3 text-base font-semibold text-[hsl(var(--sidebar-foreground)/.65)]">
                           {current.english}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap justify-center gap-2">
+                  <div className="flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
                       onClick={listen}
                       data-testid="button-listen-word-learning"
-                      className="inline-flex items-center gap-2 rounded-xl border border-[hsl(var(--sidebar-foreground)/.18)] px-4 py-3 text-xs font-bold"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[hsl(var(--sidebar-foreground)/.22)] px-6 py-3 text-sm font-bold transition-colors hover:bg-[hsl(var(--sidebar-foreground)/.08)]"
                     >
-                      <Headphones size={15} /> {speaking ? '발음 재생 중...' : '발음 듣기'}
+                      <Headphones size={18} /> {speaking ? '발음 재생 중...' : '발음 듣기'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAnswer((visible) => !visible)}
                       aria-expanded={showAnswer}
                       data-testid="button-reveal-word-meaning"
-                      className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--sidebar-primary))] px-4 py-3 text-xs font-bold text-[hsl(var(--sidebar))]"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[hsl(var(--sidebar-primary))] px-7 py-3 text-sm font-bold text-[hsl(var(--sidebar))] transition-opacity hover:opacity-90"
                     >
                       {showAnswer ? '앞면 보기' : '뜻 확인하기'}
                     </button>
@@ -1655,9 +1655,9 @@ export default function PassagePractice({
                         onClick={completeWordLearning}
                         disabled={currentCompletion.learning || isWordAutoAdvancing}
                         data-testid="button-complete-word-learning"
-                        className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--secondary))] px-4 py-3 text-xs font-bold text-[hsl(var(--secondary-foreground))] disabled:cursor-default disabled:opacity-70"
+                        className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[hsl(var(--secondary))] px-6 py-3 text-sm font-bold text-[hsl(var(--secondary-foreground))] disabled:cursor-default disabled:opacity-70"
                       >
-                        <CheckCircle2 size={15} /> {currentCompletion.learning ? '배운 단어예요' : '배웠어요'}
+                        <CheckCircle2 size={18} /> {currentCompletion.learning ? '배운 단어예요' : '배웠어요'}
                       </button>
                     )}
                   </div>
@@ -1710,6 +1710,7 @@ export default function PassagePractice({
                 </div>
               )}
             </div>
+
             {isWordLearningMode ? null : isWordMaterial && mode === 'dictation' && wordQuizOptions.length > 1 ? (
               <div className="mt-5 space-y-2.5" data-testid="group-word-meaning-options">
                 {wordQuizOptions.map((option, index) => {
