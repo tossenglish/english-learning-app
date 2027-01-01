@@ -291,12 +291,12 @@ export default function LevelAssignments({
                     type="button"
                     onClick={() => void startPractice(assignment)}
                     disabled={startingId != null}
-                    className={`button-pop mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${
+                   className={`button-pop mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${
                       isComplete
-                        ? 'border border-emerald-500/40 bg-emerald-600/15 text-emerald-700 hover:bg-emerald-600/25 dark:text-emerald-300'
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                         : isInProgress
                           ? 'bg-amber-500 text-white hover:bg-amber-600'
-                          : 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90'
+                          : 'bg-orange-500 text-white hover:bg-orange-600'
                     }`}
                     data-testid={`button-start-assigned-${selectedType}-${assignment.id}`}
                   >
