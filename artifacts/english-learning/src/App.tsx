@@ -473,11 +473,11 @@ function Sidebar({ location }: { location: string }) {
         <nav className="space-y-1.5">
           <NavItem href="/dashboard" label="오늘의 과제" icon={HomeIcon} active={location === '/dashboard'} />
           <NavItem href="/words" label="단어 연습장" icon={WordsIcon} active={location === '/words'} />
-          <NavItem href="/arcade" label="단어 게임" icon={Flame} active={location === '/arcade'} />
-          <NavItem href="/games/pig-archer" label="돼지 궁수 3D" icon={Target} active={location === '/games/pig-archer'} />
-          <NavItem href="/vocabulary" label="단어장" icon={Layers3} active={location === '/vocabulary'} />
-          <NavItem href="/books" label="TOSS BOOKS" icon={BookOpenIcon} active={location === '/books'} />
-          <NavItem href="/writing-note" label="영작 노트" icon={BookOpen} active={location === '/writing-note'} />
+          <NavItem href="/arcade" label="단어 게임 1" icon={Flame} active={location === '/arcade'} />
+          <NavItem href="/games/pig-archer" label="단어 게임 2" icon={Target} active={location === '/games/pig-archer'} />
+          <NavItem href="/vocabulary" label="저장한 단어들" icon={Layers3} active={location === '/vocabulary'} />
+          <NavItem href="/books" label="토스 북" icon={BookOpenIcon} active={location === '/books'} />
+          <NavItem href="/writing-note" label="영작 연습" icon={BookOpen} active={location === '/writing-note'} />
           <NavItem href="/phonics" label="파닉스" icon={BookOpenIcon} active={location === '/phonics'} />
           <NavItem href="/quiz" label="문제풀이" icon={ClipboardList} active={location === '/quiz'} />
           <NavItem href="/progress" label="나의 기록" icon={BarChart3} active={location === '/progress'} />
@@ -871,6 +871,65 @@ function WordPracticePage() {
       title="단어 연습장"
       allowFullScreen
       className="h-[80vh] min-h-[560px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
+    />
+  );
+}
+allowFullScreen
+      className="h-[80vh] min-h-[560px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
+    />
+  );
+}
+
+function PigArcherGamePage({ level }: { level: Level }) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  const sendWords = useCallback(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+
+    apiFetch('/api/vocabulary', { credentials: 'include' })
+      .then((res) => (res.ok ? (res.json() as Promise<VocabItem[]>) : []))
+      .then((rows) => {
+        const payload = rows
+          .map((item) => ({
+            english: item.word.trim(),
+            korean: item.meaning.trim(),
+          }))
+          .filter((w) => w.english && w.korean);
+
+        if (payload.length < 4) return;
+        win.postMessage(
+          {
+            type: 'SET_WORDS',
+            setName: `${level} 내 단어장`,
+            mode: 'en2ko',
+            words: payload,
+          },
+          window.location.origin,
+        );
+      })
+      .catch(() => {});
+  }, [level]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type === 'SET_WORDS_ACK') {
+        console.log('돼지 궁수 단어 연동 응답:', event.data);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      src={`${import.meta.env.BASE_URL}games/pig-archer-3d.html`}
+      title="돼지 궁수 3D"
+      allowFullScreen
+      onLoad={sendWords}
+      className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-[#d9eef7]"
     />
   );
 }
