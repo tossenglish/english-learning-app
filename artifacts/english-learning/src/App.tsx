@@ -471,14 +471,15 @@ function Sidebar({ location }: { location: string }) {
       <div className="mt-14">
         <p className="mb-3 px-3 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-foreground)/.38)]">My practice</p>
         <nav className="space-y-1.5">
-          <NavItem href="/dashboard" label="오늘의 과제" icon={HomeIcon} active={location === "/dashboard"} />
-          <NavItem href="/books" label="TOSS BOOKS" icon={BookOpenIcon} active={location === "/books"} />
-          <NavItem href="/phonics" label="파닉스" icon={BookOpenIcon} active={location === "/phonics"} />
-          <NavItem href="/quiz" label="문제풀이" icon={ClipboardList} active={location === '/quiz'} />
+          <NavItem href="/dashboard" label="오늘의 과제" icon={HomeIcon} active={location === '/dashboard'} />
           <NavItem href="/words" label="단어 연습장" icon={WordsIcon} active={location === '/words'} />
           <NavItem href="/arcade" label="단어 게임" icon={Flame} active={location === '/arcade'} />
-          <NavItem href="/writing-note" label="영작 노트" icon={BookOpen} active={location === '/writing-note'} />
+          <NavItem href="/games/pig-archer" label="돼지 궁수 3D" icon={Target} active={location === '/games/pig-archer'} />
           <NavItem href="/vocabulary" label="단어장" icon={Layers3} active={location === '/vocabulary'} />
+          <NavItem href="/books" label="TOSS BOOKS" icon={BookOpenIcon} active={location === '/books'} />
+          <NavItem href="/writing-note" label="영작 노트" icon={BookOpen} active={location === '/writing-note'} />
+          <NavItem href="/phonics" label="파닉스" icon={BookOpenIcon} active={location === '/phonics'} />
+          <NavItem href="/quiz" label="문제풀이" icon={ClipboardList} active={location === '/quiz'} />
           <NavItem href="/progress" label="나의 기록" icon={BarChart3} active={location === '/progress'} />
           <NavItem href="/report" label="학습 평가" icon={Target} active={location === '/report'} />
         </nav>
@@ -939,11 +940,12 @@ function RouterContent({
         className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-[#11211d]"
       />
     </Route>
-    <Route path="/writing-note">
+    <Route path="/games/pig-archer">
       <iframe
-        src={`${import.meta.env.BASE_URL}writing-note.html`}
-        title="영작 노트"
-        className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-white"
+        src={`${import.meta.env.BASE_URL}games/pig-archer-3d.html`}
+        title="돼지 궁수 3D"
+        allowFullScreen
+        className="h-[82vh] min-h-[580px] w-full rounded-[24px] border border-[hsl(var(--border))] bg-[#d9eef7]"
       />
     </Route>
     <Route path="/vocabulary"><Vocabulary items={vocabItems} onRemove={onRemoveVocab} onListenWord={onListenWord} /></Route>
