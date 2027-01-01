@@ -1531,12 +1531,12 @@ export default function PassagePractice({
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[hsl(var(--sidebar-primary))]">
                   {isWordMaterial ? 'Word' : 'Sentence'} {current.id} / {passageSentences.length}
                 </p>
-                <h2 className="mt-4 max-w-none break-words text-3xl font-bold leading-tight tracking-[-.04em] sm:text-4xl lg:text-[2.75rem]" data-testid="text-current-passage-sentence">
+                <h2 className="mt-3 max-w-none break-words text-xl font-bold leading-snug tracking-[-.03em] sm:text-2xl" data-testid="text-current-passage-sentence">
                   {isWordLearningMode
                     ? '단어를 먼저 익혀봐요.'
                     : hidePassageText ? (
                     <span className="flex items-center gap-3 text-[hsl(var(--sidebar-foreground)/.72)]">
-                      <EyeOff className="shrink-0 text-[hsl(var(--sidebar-primary))]" size={24} />
+                      <EyeOff className="shrink-0 text-[hsl(var(--sidebar-primary))]" size={22} />
                       <span>
                         {isWordMaterial
                           ? '단어 원문을 숨겼어요.'
@@ -1545,9 +1545,9 @@ export default function PassagePractice({
                     </span>
                     ) : current.english}
                 </h2>
-                {shouldShowMeaning && !isWordLearningMode && <div className="mt-4 border-l-2 border-[hsl(var(--sidebar-primary))] pl-3" data-testid="text-current-passage-meaning">
-                  <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[hsl(var(--sidebar-primary))]">{isWordMaterial ? '단어 뜻' : '한글 해석'}</p>
-                  <p className="mt-1.5 text-lg font-semibold leading-relaxed text-[hsl(var(--sidebar-foreground)/.9)] sm:text-xl">
+                {shouldShowMeaning && !isWordLearningMode && <div className="mt-4 border-l-2 border-[hsl(var(--sidebar-primary))] pl-4" data-testid="text-current-passage-meaning">
+                  <p className="text-xs font-bold uppercase tracking-[.14em] text-[hsl(var(--sidebar-primary))]">{isWordMaterial ? '단어 뜻' : '한글 해석'}</p>
+                  <p className="mt-2 text-2xl font-bold leading-relaxed text-[hsl(var(--sidebar-foreground)/.95)] sm:text-3xl">
                     {current.korean}
                   </p>
                 </div>}
@@ -1689,12 +1689,12 @@ export default function PassagePractice({
               )}
               {mode === 'writing' && (
                 <div>
-                  <p className="text-xs text-[hsl(var(--sidebar-foreground)/.65)]">
+                  <p className="text-base font-medium text-[hsl(var(--sidebar-foreground)/.8)] sm:text-lg">
                     {isWordMaterial
                       ? '한글 뜻을 보고 해당하는 영어 단어를 적어보세요.'
                       : '빈칸 문장과 한글 해석을 참고해 전체 문장을 직접 입력해보세요.'}
                   </p>
-                  {!isWordMaterial && <p className="mt-2 flex items-center gap-2 text-[11px] text-[hsl(var(--sidebar-foreground)/.45)]"><Lightbulb size={13} /> {current.hint}</p>}
+                  {!isWordMaterial && <p className="mt-2.5 flex items-center gap-2 text-sm text-[hsl(var(--sidebar-foreground)/.65)] sm:text-base"><Lightbulb size={16} /> {current.hint}</p>}
                 </div>
               )}
               {mode === 'shadowing' && (
@@ -1744,13 +1744,13 @@ export default function PassagePractice({
               <div className="mt-5">
                 {!isWordMaterial && (
                   <div
-                    className="mb-3 rounded-2xl border border-[hsl(var(--sidebar-primary)/.3)] bg-[hsl(var(--sidebar-accent)/.5)] p-4 sm:p-5"
+                    className="mb-4 rounded-2xl border border-[hsl(var(--sidebar-primary)/.3)] bg-[hsl(var(--sidebar-accent)/.5)] p-5 sm:p-6"
                     data-testid="text-passage-cloze"
                   >
-                    <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[hsl(var(--sidebar-primary))]">
+                    <p className="text-xs font-bold uppercase tracking-[.14em] text-[hsl(var(--sidebar-primary))]">
                       {mode === 'dictation' ? '들은 문장의 빈칸을 채워보세요' : '단어 순서를 섞은 문장'}
                     </p>
-                    <p className="mt-2 break-words text-lg font-semibold leading-relaxed sm:text-xl">
+                    <p className="mt-3 break-words text-2xl font-bold leading-relaxed sm:text-3xl">
                       {mode === 'writing' ? scrambledSentence : currentCloze.prompt}
                     </p>
                   </div>
@@ -1787,7 +1787,7 @@ export default function PassagePractice({
                 ) : (
                   <>
                   {!isWordMaterial && mode === 'writing' && (
-                    <p className="mb-2 text-xs font-bold">내가 만든 문장</p>
+                    <p className="mb-2.5 text-sm font-bold sm:text-base">내가 만든 문장</p>
                   )}
                   <textarea
                     id={`passage-answer-${current.id}`}
@@ -1801,7 +1801,7 @@ export default function PassagePractice({
                     }}
                     data-testid={`input-passage-${mode}`}
                     rows={3}
-                    className="min-h-[144px] w-full resize-y rounded-2xl border border-slate-300 bg-slate-50 px-4 py-4 text-base leading-relaxed text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-[hsl(var(--sidebar-primary))] focus:ring-2 focus:ring-[hsl(var(--sidebar-primary)/.2)] sm:min-h-[168px] sm:text-lg"
+                    className="min-h-[160px] w-full resize-y rounded-2xl border border-slate-300 bg-slate-50 px-5 py-5 text-xl font-medium leading-relaxed text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-[hsl(var(--sidebar-primary))] focus:ring-2 focus:ring-[hsl(var(--sidebar-primary)/.2)] sm:min-h-[180px] sm:text-2xl"
                     placeholder="완성한 영어 문장을 직접 입력하세요."
                     autoComplete="off"
                   />
