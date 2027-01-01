@@ -1,4 +1,4 @@
-
+﻿
 
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>돼지 궁수 단어퀴즈 3D</title>
@@ -367,6 +367,36 @@ select:focus-visible,.addrow input:focus-visible{outline:3px solid var(--accent)
 </script>
 <script>
 (() => {
+  const $ = s => document.querySelector(s);
+  const stage = $('#stage'), layer = $('#sets'), fx = $('#fx'), pigEl = $('#pig'), bow = $('#bow'), flash = $('#flash');
+  const overlay = $('#overlay'), startPanel = $('#startPanel'), endPanel = $('#endPanel');
+  const setSelect = $('#setSelect'), wordsText = $('#wordsText'), musicSelect = $('#musicSelect');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ENTER = 0.9, OFFS = [0, 40, 10, 54];
+  const DIFF = {
+    easy:   { name: '쉬움',   choices: 3, time: 20, lives: 4, sway: 4,  bob: 0,  mult: 1,   info: '풍선 3개 · 20초 · 하트 4개 · 점수 1배' },
+    normal: { name: '보통',   choices: 4, time: 15, lives: 3, sway: 6,  bob: 0,  mult: 1.5, info: '풍선 4개 · 15초 · 하트 3개 · 점수 1.5배' },
+    hard:   { name: '어려움', choices: 4, time: 8,  lives: 2, sway: 11, bob: 12, mult: 2,   info: '흔들리는 풍선 4개 · 8초 · 하트 2개 · 점수 2배' }
+  };
+  const diffKey = () => document.querySelector('input[name=diff]:checked').value;
+  const pick1 = a => a[Math.random() * a.length | 0];
+  const LS_KEY = 'pig-archer-quiz-v3';
+
+  function normalizeExternalWords(rawWords) {
+    return (Array.isArray(rawWords) ? rawWords : [])
+      .map((item) => {
+        if (typeof item === 'string') {
+          const [en, ko] = item.split(',');
+          return { english: (en || '').trim(), korean: (ko || '').trim() };
+        }
+        return {
+          english: String(item?.english ?? item?.word ?? item?.term ?? '').trim(),
+          korean: String(item?.korean ?? item?.meaning ?? item?.definition ?? '').trim(),
+        };
+      })
+      .filter((w) => w.english && w.korean);
+  }
+
   const $ = s => document.querySelector(s);
   const stage = $('#stage'), layer = $('#sets'), fx = $('#fx'), pigEl = $('#pig'), bow = $('#bow'), flash = $('#flash');
   const overlay = $('#overlay'), startPanel = $('#startPanel'), endPanel = $('#endPanel');
