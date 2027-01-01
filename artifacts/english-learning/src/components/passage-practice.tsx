@@ -1713,7 +1713,7 @@ export default function PassagePractice({
             </div>
 
             {isWordLearningMode ? null : isWordMaterial && mode === 'dictation' && wordQuizOptions.length > 1 ? (
-              <div className="mt-5 space-y-2.5" data-testid="group-word-meaning-options">
+              <div className="mt-6 space-y-4" data-testid="group-word-meaning-options">
                 {wordQuizOptions.map((option, index) => {
                   const selected = currentAnswers[mode] === option;
                   return (
@@ -1728,17 +1728,17 @@ export default function PassagePractice({
                       disabled={isWordAutoAdvancing}
                       aria-pressed={selected}
                       data-testid={`button-word-meaning-option-${index + 1}`}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition-colors ${selected ? 'border-[hsl(var(--sidebar-primary))] bg-[hsl(var(--sidebar-primary)/.14)] text-[hsl(var(--sidebar-foreground))]' : 'border-[hsl(var(--sidebar-foreground)/.16)] bg-[hsl(var(--sidebar-accent)/.4)] hover:border-[hsl(var(--sidebar-primary)/.6)]'}`}
+                      className={`flex min-h-[72px] w-full items-center gap-4 rounded-2xl border-2 px-6 py-5 text-left text-2xl font-bold transition-colors sm:text-3xl ${selected ? 'border-[hsl(var(--sidebar-primary))] bg-[hsl(var(--sidebar-primary)/.16)] text-[hsl(var(--sidebar-foreground))]' : 'border-[hsl(var(--sidebar-foreground)/.18)] bg-[hsl(var(--sidebar-accent)/.45)] hover:border-[hsl(var(--sidebar-primary)/.65)]'}`}
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--sidebar-foreground)/.1)] font-mono text-xs">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--sidebar-foreground)/.12)] font-mono text-xl font-bold">
                         {String.fromCharCode(65 + index)}
                       </span>
-                      {option}
-                      {selected && <Check size={15} className="ml-auto text-[hsl(var(--sidebar-primary))]" />}
+                      <span className="leading-snug">{option}</span>
+                      {selected && <Check size={28} className="ml-auto shrink-0 text-[hsl(var(--sidebar-primary))]" />}
                     </button>
                   );
                 })}
-                <p className="pt-1 text-[11px] text-[hsl(var(--sidebar-foreground)/.55)]">선택지를 두 번 누르면 바로 답을 확인해요.</p>
+                <p className="pt-1 text-sm text-[hsl(var(--sidebar-foreground)/.6)]">선택지를 두 번 누르면 바로 답을 확인해요.</p>
               </div>
             ) : mode !== 'shadowing' && (
               <div className="mt-5">
