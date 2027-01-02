@@ -1007,7 +1007,78 @@ select:focus-visible,.addrow input:focus-visible{outline:3px solid var(--accent)
   const bar = $('#bar');
   let lastLeft = 99;
   function tick(now) {
-    requestAnimationFrame(tick);
+    window.addEventListener('message', (event) => {
+    if (event.origin && event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || data.type !== 'SET_WORDS') return;
+
+    const incoming = Array.isArray(data.words) ? data.words : [];
+    const ack = (ok, count, reason) => {
+      if (event.source && typeof event.source.postMessage === 'function') {
+        event.source.postMessage(
+          { type: 'SET_WORDS_ACK', setName: data.setName, ok, count, reason },
+          event.origin || '*',
+        );
+      }
+    };
+
+    const lines = incoming
+      .map((w) => {
+        if (typeof w === 'string') return w.trim();
+        const en = String(w?.english ?? w?.word ?? w?.en ?? '').trim();
+        const ko = String(w?.korean ?? w?.meaning ?? w?.ko ?? '').trim();
+        return en && ko ? ${en.replace(/[,\r\n]/g, ' ')}, : '';
+      })
+      .filter(Boolean);
+
+    const text = lines.join('\n');
+    const parsed = parseWords(text);
+    if (parsed.length < 4) {
+      ack(false, parsed.length, 'min_4_words_required');
+      return;
+    }
+
+    const setName =
+      typeof data.setName === 'string' && data.setName.trim()
+        ? data.setName.trim()
+        : '연동 단어장';
+
+    if (data.mode === 'en2ko' || data.mode === 'ko2en') {
+      mode = data.mode;
+      const radio = document.querySelector(input[name=mode][value=""]);
+      if (radio) radio.checked = true;
+    }
+
+    setsData[setName] = text;
+    currentSetName = setName;
+    refreshSetSelect();
+    wordsText.value = text;
+    updateCount();
+    #wordErr.textContent = '';
+    words = parsed;
+    saveData();
+
+    if (state === 'demo' || state === 'over') {
+      const w = words[Math.random() * words.length | 0];
+      const used = new Set([lab(w)]);
+      const others = [];
+      for (const o of shuffle(words)) {
+        if (o === w) continue;
+        const l = lab(o);
+        if (used.has(l)) continue;
+        used.add(l);
+        others.push(o);
+        if (others.length === 3) break;
+      }
+      const opts = shuffle([w, ...others]).map((o) => ({ label: lab(o), w: o }));
+      buildQuestion(opts, opts.findIndex((o) => o.w === w));
+      q.word = w;
+      #qWord.textContent = mode === 'en2ko' ? w.en : w.ko;
+    }
+
+    ack(true, words.length);
+  });
+  requestAnimationFrame(tick);
     if (!q || (state !== 'asking' && state !== 'demo')) return;
     const el = (now - q.t0) / 1000;
     const cfg = state === 'demo' ? DIFF.normal : game.cfg, time = cfg.time;
@@ -1707,10 +1778,82 @@ select:focus-visible,.addrow input:focus-visible{outline:3px solid var(--accent)
     state = 'demo';
   })();
 
+  window.addEventListener('message', (event) => {
+    if (event.origin && event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || data.type !== 'SET_WORDS') return;
+
+    const incoming = Array.isArray(data.words) ? data.words : [];
+    const ack = (ok, count, reason) => {
+      if (event.source && typeof event.source.postMessage === 'function') {
+        event.source.postMessage(
+          { type: 'SET_WORDS_ACK', setName: data.setName, ok, count, reason },
+          event.origin || '*',
+        );
+      }
+    };
+
+    const lines = incoming
+      .map((w) => {
+        if (typeof w === 'string') return w.trim();
+        const en = String(w?.english ?? w?.word ?? w?.en ?? '').trim();
+        const ko = String(w?.korean ?? w?.meaning ?? w?.ko ?? '').trim();
+        return en && ko ? ${en.replace(/[,\r\n]/g, ' ')}, : '';
+      })
+      .filter(Boolean);
+
+    const text = lines.join('\n');
+    const parsed = parseWords(text);
+    if (parsed.length < 4) {
+      ack(false, parsed.length, 'min_4_words_required');
+      return;
+    }
+
+    const setName =
+      typeof data.setName === 'string' && data.setName.trim()
+        ? data.setName.trim()
+        : '연동 단어장';
+
+    if (data.mode === 'en2ko' || data.mode === 'ko2en') {
+      mode = data.mode;
+      const radio = document.querySelector(input[name=mode][value=""]);
+      if (radio) radio.checked = true;
+    }
+
+    setsData[setName] = text;
+    currentSetName = setName;
+    refreshSetSelect();
+    wordsText.value = text;
+    updateCount();
+    #wordErr.textContent = '';
+    words = parsed;
+    saveData();
+
+    if (state === 'demo' || state === 'over') {
+      const w = words[Math.random() * words.length | 0];
+      const used = new Set([lab(w)]);
+      const others = [];
+      for (const o of shuffle(words)) {
+        if (o === w) continue;
+        const l = lab(o);
+        if (used.has(l)) continue;
+        used.add(l);
+        others.push(o);
+        if (others.length === 3) break;
+      }
+      const opts = shuffle([w, ...others]).map((o) => ({ label: lab(o), w: o }));
+      buildQuestion(opts, opts.findIndex((o) => o.w === w));
+      q.word = w;
+      #qWord.textContent = mode === 'en2ko' ? w.en : w.ko;
+    }
+
+    ack(true, words.length);
+  });
   requestAnimationFrame(tick);
 })();
 </script>
 
 </body></html>
+
 
 
